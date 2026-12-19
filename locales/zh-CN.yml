@@ -1,0 +1,535 @@
+'"org" - full DN format: "Country/Province/City/Org/Org.Unit/email/commonName". "cn_only" - Use just a commonName value.': '"org" - 完整 DN 格式："Country/Province/City/Org/Org.Unit/email/commonName"。"cn_only" - 仅使用 commonName 值。'
+'#Custom Option One': '#自定义选项一'
+'#Custom Option Three': '#自定义选项三'
+'#Custom Option Two': '#自定义选项二'
+'''s profile': ' 的个人资料'
+(Non Windows Only): （仅限非 Windows）
+(current): （当前）
+. Nothing is freezed, be patient.: 。不会卡死，请耐心等待。
+. Under the MIT: '。基于 MIT '
+1. Save the new EasyRSA vars on this page.: 1. 在此页面保存新的 EasyRSA 变量。
+2. Navigate to "Configuration > Maintenance".: 2. 转到“配置 > 维护”。
+20% Complete: 已完成 20%
+2FA Authorisation is: 2FA 认证
+2FA Issuer String: 2FA 签发者字符串
+2FA Issuer for the QR Code sting.: 用于生成二维码的 2FA 签发者。
+2FA Issuer string for Clients QR Code: 客户端二维码使用的 2FA 签发者字符串
+2FA Name: 2FA 名称
+'2FA Name:': 2FA 名称：
+2FA configuration: 2FA 配置
+2FAName should not have spaces.: 2FA 名称不能包含空格。
+3. Click the "DELETE ALL" button, followed by the "INITIALIZE ALL" button.: 3. 先点击“删除全部”按钮，然后点击“初始化全部”按钮。
+5 mins: 5 分钟
+5 new members joined today: 今天有 5 位新成员加入
+Action: 操作
+Actions: 操作
+Additional explanations for all the options listed below can be found on the officiall: 下方列出的所有选项的详细说明，可参阅官方
+Admin: 管理员
+All options are in the same order as will be saved into the server.conf file.: 所有选项的顺序与写入 server.conf 文件的顺序一致。
+'Architecture:': 架构：
+Auth: 认证
+Authentication Mode: 认证模式
+Be cautious, expertise level is essential!: 请谨慎操作，需要具备专业知识！
+Best practice is update Server configuration with Configuration template.: 最佳实践是使用配置模板更新服务器配置。
+Build CA: 构建 CA
+Build CA by running "easyrsa build-ca nopass".: 通过运行 "easyrsa build-ca nopass" 构建 CA。
+Build Server: 构建服务器证书
+Burn: 删除
+CA: CA
+'CPU count:': CPU 数量：
+Cert: 证书
+Cert days to expire: 证书有效期（天）
+Certificate Name: 证书名称
+'Certificate Name:': 证书名称：
+Certificate Revocation List file.: 证书吊销列表文件。
+Certificates: 证书
+Cipher: 加密算法
+Classic Authentication (Certificate and optional password): 经典认证（证书及可选密码）
+Client Certificates: 客户端证书
+Client City Name: 客户端城市名称
+Client Country Name: 客户端国家名称
+Client Email: 客户端邮箱
+Client Organisation: 客户端组织名称
+Client Organisation Unit Name: 客户端组织单位名称
+Client Settings: 客户端设置
+Client State or Region Name: 客户端州/地区名称
+Client Static IP (Optional): 客户端静态 IP（可选）
+Client Static IP used as a local Client IP for subnet split.: 客户端静态 IP，用作子网划分时客户端的本地 IP。
+Client configuration template for .opvn file: 用于 .ovpn 文件的客户端配置模板
+Client logs verbose level: 客户端日志详细级别
+'Clients:': 客户端：
+Close: 关闭
+'Comment out this line if you don''t need it: "#auth-nocache"': 如果不需要此行，请将其注释掉："#auth-nocache"
+'Comment out this line if you don''t need it: "#persist-key"': 如果不需要此行，请将其注释掉："#persist-key"
+'Comment out this line if you don''t need it: "#persist-tun"': 如果不需要此行，请将其注释掉："#persist-tun"
+'Comment out this line if you don''t need it: "#redirect-gateway def1"': 如果不需要此行，请将其注释掉："#redirect-gateway def1"
+'Comment out this line if you don''t need it: "#remote-cert-tls server"': 如果不需要此行，请将其注释掉："#remote-cert-tls server"
+'Comment out this line if you don''t need it: "#resolv-retry infinite"': 如果不需要此行，请将其注释掉："#resolv-retry infinite"
+'Comment out this line if you don''t need it: "#tls-client"': 如果不需要此行，请将其注释掉："#tls-client"
+Common Name: 通用名称
+Common name of the certificate.: 证书的通用名称。
+Conditional: 条件重启
+Conditional Restart (SIGUSR1): 条件重启 (SIGUSR1)
+Config viewer: 配置查看器
+Configuration: 配置
+Configuration Template: 配置模板
+Connected Clients and All traffic: 已连接客户端及全部流量
+Connected Since: 连接时间
+Connected clients: 已连接客户端
+Connection Address: 连接地址
+Connection Port: 连接端口
+Copy: 复制
+Copy EasyRSA VARs: 复制 EasyRSA 变量
+Copy EasyRSA vars from "./openvpn/config/easy-rsa.vars to ./easy-rsa/pki/vars".: 将 EasyRSA 变量从 "./openvpn/config/easy-rsa.vars" 复制到 "./easy-rsa/pki/vars"。
+Copy to clipboard: 复制到剪贴板
+Create: 创建
+Create Certificate: 创建证书
+Create New Client Certificate: 创建新的客户端证书
+Create Profile: 创建用户
+Create new profile: 创建新用户
+Created: 创建时间
+Created on: 创建于
+Creating new Profiles: 创建新用户
+Crl-verify: CRL 验证
+Custom Client Template Option One: 自定义客户端模板选项一
+Custom Client Template Option Three: 自定义客户端模板选项三
+Custom Client Template Option Two: 自定义客户端模板选项二
+Custom Option One: 自定义选项一
+Custom Option Three: 自定义选项三
+Custom Option Two: 自定义选项二
+'Custom Option for Client template. Literally anything. Full format option (to disable - comment with #)': '客户端模板的自定义选项，可填写任意内容。完整格式选项（禁用请用 # 注释）'
+'Custom Option for Server.conf. Literally anything. Full format option (to disable - comment with #)': 'Server.conf 的自定义选项，可填写任意内容。完整格式选项（禁用请用 # 注释）'
+DANGER ZONE!: 危险区域！
+DELETE ALL: 全部删除
+DNS Server 1 configuration for connected Clients. For 'push "dhcp-option DNS [IP of DNS Server]"' configuration.: 为已连接客户端配置 DNS 服务器 1。对应 'push "dhcp-option DNS [IP of DNS Server]"' 配置。
+DNS Server 2 configuration for connected Clients. For 'push "dhcp-option DNS [IP of DNS Server]"' configuration.: 为已连接客户端配置 DNS 服务器 2。对应 'push "dhcp-option DNS [IP of DNS Server]"' 配置。
+Database will be re-created during next OpenVPN UI container start.: 数据库将在下次启动 OpenVPN UI 容器时重新创建。
+Delete: 删除
+Delete "*.ovpn" files from the "/etc/openvpn/clients" directory.: 从 "/etc/openvpn/clients" 目录删除 "*.ovpn" 文件。
+Delete .ovpn: 删除 .ovpn
+Delete PKI: 删除 PKI
+Delete PKI, all OpenVPN Server keys, and Client certificates.: 删除 PKI、所有 OpenVPN 服务器密钥及客户端证书。
+Delete Static: 删除静态 IP
+Delete all static IP reservations from the "/etc/openvpn/staticclients" directory.: 从 "/etc/openvpn/staticclients" 目录删除所有静态 IP 预留。
+Design some buttons: 设计一些按钮
+Details: 详情
+Dev: 设备
+Dh: DH
+Diffie Hellman file.: Diffie-Hellman 文件。
+? Directory, which the OpenVPN server will scan on every incoming connection, searching for a client-specific configuration file.
+: OpenVPN 服务器在每次连接时扫描的目录，用于查找客户端专用配置文件。
+Disconnect: 断开连接
+Don't forget to change server configuration side.: 别忘了同时修改服务器端配置。
+Drop DB: 删除数据库
+Drop the OpenVPN-UI Database.: 删除 OpenVPN-UI 数据库。
+EASYRSA_CA_EXPIRE: EASYRSA_CA_EXPIRE
+EASYRSA_CERT_EXPIRE: EASYRSA_CERT_EXPIRE
+EASYRSA_CERT_RENEW: EASYRSA_CERT_RENEW
+EASYRSA_CRL_DAYS: EASYRSA_CRL_DAYS
+EASYRSA_DN: EASYRSA_DN
+EASYRSA_KEY_SIZE: EASYRSA_KEY_SIZE
+EASYRSA_REQ_CITY: EASYRSA_REQ_CITY
+EASYRSA_REQ_CN: EASYRSA_REQ_CN
+EASYRSA_REQ_COUNTRY: EASYRSA_REQ_COUNTRY
+EASYRSA_REQ_EMAIL: EASYRSA_REQ_EMAIL
+EASYRSA_REQ_ORG: EASYRSA_REQ_ORG
+EASYRSA_REQ_OU: EASYRSA_REQ_OU
+EASYRSA_REQ_PROVINCE: EASYRSA_REQ_PROVINCE
+EasyRSA ConfigPath: EasyRSA 配置路径
+EasyRSA Quick Guide: EasyRSA 快速指南
+EasyRSA VARs: EasyRSA 变量
+EasyRSA Variables: EasyRSA 变量
+EasyRSA configuration path.: EasyRSA 配置路径。
+EasyRSA detailed Guide: EasyRSA 详细指南
+EasyRSA vars: EasyRSA 变量
+EasyRSA vars reference with description for every parameter can be found: 每个参数的 EasyRSA 变量参考及说明请参见
+Edit config: 编辑配置
+Edit own Profile: 编辑个人资料
+Editing: 正在编辑
+Email: 邮箱
+Email address: 邮箱地址
+Enabled: 已启用
+Encrypt data channel packets with this cipher algorithm.: 使用此加密算法加密数据通道数据包。
+Enter Password: 输入密码
+Enter Static IP: 输入静态 IP
+Enter email: 输入邮箱
+Enter external server port: 输入服务器外部端口
+Enter external server protocol: 输入服务器外部协议
+Enter login: 输入登录名
+Enter name: 输入名称
+Enter new user password: 输入新用户密码
+Enter password: 输入密码
+Enter server address: 输入服务器地址
+Enter user password: 输入用户密码
+'Error:': 错误：
+Expiration: 到期时间
+'Expiration Time:': 到期时间：
+Expired Days: 有效天数
+Fix your configuration: 修复您的配置
+From 0 to 4, where 0 is no logs, 4 - maximum verbose level.: 取值范围 0 到 4，0 表示不记录日志，4 表示最高详细级别。
+Full: 完整
+GarageVPN: GarageVPN
+Generate CRL: 生成 CRL
+Generate DH: 生成 DH
+Generate Diffie-Hellman key: 生成 Diffie-Hellman 密钥
+Generate TA: 生成 TA
+Generate TA key for openvpn: 为 OpenVPN 生成 TA 密钥
+Generate a new Certificate Revocation List (CRL) by running "easyrsa gen-crl".: 通过运行 "easyrsa gen-crl" 生成新的证书吊销列表 (CRL)。
+Generate a new Diffie-Hellman key by running "easyrsa gen-dh". This may take: 通过运行 "easyrsa gen-dh" 生成新的 Diffie-Hellman 密钥。这可能需要
+Generate a new Server Certificate, Key, and Encryption Files by running "easyrsa gen-req&sign-req server nopas".: 通过运行 "easyrsa gen-req&sign-req server nopas" 生成新的服务器证书、密钥和加密文件。
+Generate a new openvpn TA key by running "openvpn --genkey --secret ta.key".: 通过运行 "openvpn --genkey --secret ta.key" 生成新的 OpenVPN TA 密钥。
+Group: 用户组
+Group OpenVPN Server will use (non-Windows only).: OpenVPN 服务器使用的用户组（仅限非 Windows）。
+Home: 首页
+How long your server is running: 服务器运行时长
+How to Sign In: 如何登录
+Howto: 操作指南
+INITIALIZE ALL: 初始化全部
+'IP Address:': IP 地址：
+IPv4 without subnet: 不带子网的 IPv4 地址
+Id: ID
+? If you are revoking Certificate, don't forget to restart OpenVPN Server to disconnect all active client sessions and make revocation to take the effect.
+: 如果您要吊销证书，请不要忘记重启 OpenVPN 服务器，以断开所有活动客户端会话并使吊销生效。
+? 'If you''ve already completed the automatic setup without modifying the EasyRSA vars and now wish to make changes, follow these steps:'
+: 如果您已完成自动设置且未修改 EasyRSA 变量，现在希望进行修改，请按以下步骤操作：
+Ifconfig-Pool-Persist: Ifconfig-Pool-Persist
+? In Server mode supplys a Trusted VPN subnet for OpenVPN clients to draw "VLAN1" addresses from. You can ser server-bridge configuration here for tap mode.
+: 在服务器模式下，为 OpenVPN 客户端提供可分配 "VLAN1" 地址的可信 VPN 子网。在 tap 模式下可在此设置 server-bridge 配置。
+'In:': 入站：
+Info: 信息
+Initialization Actions: 初始化操作
+Initialize PKI: 初始化 PKI
+Initialize PKI by running "easyrsa init-pki".: 通过运行 "easyrsa init-pki" 初始化 PKI。
+KB Received: 接收流量 (KB)
+KB Sent: 发送流量 (KB)
+KY: KY
+Keepalive: Keepalive
+Key: 密钥
+'Key for TLS authentication and session encryption. Full format option (to disable - comment with #).': '用于 TLS 认证和会话加密的密钥。完整格式选项（禁用请用 # 注释）。'
+Kyiv: Kyiv
+Last 300 lines of openvpn.log: openvpn.log 的最后 300 行
+Last Login: 最后登录
+Last one, five and ten minutes: 最近 1、5 和 15 分钟
+License: 许可证
+Load Average: 平均负载
+Login: 登录
+Logs: 日志
+MB: MB
+MB -: MB -
+MFA%20OpenVPN-UI: MFA%20OpenVPN-UI
+Maintains a record of client: 维护客户端记录，
+Maintenance: 维护
+Management interface address: 管理接口地址
+Management interface protocol: 管理接口协议
+Managing Profiles: 管理用户
+Manual configuration will not push new changes into OpenVPN UI templates DB.: 手动配置不会将新更改写入 OpenVPN UI 模板数据库。
+MaxClients: 最大客户端数
+Memory: 内存
+Memory usage: 内存使用
+More info: 更多信息
+Name: 名称
+Name should not have spaces.: 名称不能包含空格。
+'Name:': 名称：
+Ncp-Ciphers: NCP 加密算法
+New Password: 新密码
+New format in this version: 此版本采用新格式
+? Not Admins can maintain Certificates, view Logs and Connections. Server configuration and User management is not accessible.
+: 非管理员可以管理证书、查看日志和连接，但无法访问服务器配置和用户管理。
+Not Revoked: 未吊销
+Not used: 未使用
+Note: 注意
+Number of days until Client certificate expire. The recommended value is 825.: 客户端证书有效天数，推荐值为 825。
+? Number of days until the CRL expires. The recommended value is 180. To apply new value - press "Generate CRL" under the "Maintenance".
+: CRL 过期天数，推荐值为 180。要应用新值，请在“维护”下点击“生成 CRL”。
+Number of days until the root CA key expires. The recommended value is 3650.: 根 CA 密钥有效天数，推荐值为 3650。
+OS uptime: 系统运行时间
+OVPNserver: OVPNserver
+OpenVPN: OpenVPN
+OpenVPN - Logs: OpenVPN - 日志
+OpenVPN - Settings: OpenVPN - 设置
+OpenVPN Client: OpenVPN 客户端
+OpenVPN ConfigPath: OpenVPN 配置路径
+OpenVPN Container Restart to re-apply Firewall rules and restart OpenVPN Server. Will take more time than regular Restart.: 重启 OpenVPN 容器以重新应用防火墙规则并重启 OpenVPN 服务器，耗时比普通重启更长。
+OpenVPN Server: OpenVPN 服务器
+OpenVPN Server Conditional Restart to reinitiate all active client sessions.: OpenVPN 服务器条件重启，将重新初始化所有活动客户端会话。
+OpenVPN Server Conditional Restart will apply new configuration and re-initiate all active clients sessions.: OpenVPN 服务器条件重启将应用新配置并重新初始化所有活动客户端会话。
+OpenVPN Server Control: OpenVPN 服务器控制
+OpenVPN Server Logfile: OpenVPN 服务器日志文件
+OpenVPN Server Logging verbose level: OpenVPN 服务器日志详细级别
+OpenVPN Server Status Log file: OpenVPN 服务器状态日志文件
+OpenVPN Server Status Logging version: OpenVPN 服务器状态日志版本
+OpenVPN Server log: OpenVPN 服务器日志
+OpenVPN Server restart will apply new configuration and re-initiate all active clients sessions.: 重启 OpenVPN 服务器将应用新配置并重新初始化所有活动客户端会话。
+OpenVPN Topology.: OpenVPN 拓扑。
+OpenVPN UI: OpenVPN UI
+OpenVPN UI Logo: OpenVPN UI 标志
+OpenVPN UI settings: OpenVPN UI 设置
+OpenVPN UI | Log in: OpenVPN UI | 登录
+OpenVPN configuration path.: OpenVPN 配置路径。
+OpenVPN container restart to re-apply Firewall rules and reload OpenVPN Server. Takes more time than Conditional Restart.: 重启 OpenVPN 容器以重新应用防火墙规则并重载 OpenVPN 服务器，耗时比条件重启更长。
+OpenVPN management interface address.: OpenVPN 管理接口地址。
+OpenVPN management interface protocol.: OpenVPN 管理接口协议。
+'OpenVPN version:': OpenVPN 版本：
+OpenVPN-UI Container: OpenVPN-UI 容器
+'Operating system:': 操作系统：
+'Out:': 出站：
+Passphrase (Optional): 私钥口令（可选）
+Passphrase is used for privte key protection.: 用于保护私钥的口令。
+Password: 密码
+Persist-key: Persist-key
+Persist-tun: Persist-tun
+Please note: 请注意
+Port: 端口
+Profile Configuration: 个人资料配置
+Profiles management: 用户管理
+Proto: 协议
+Push DHCP (DNS Server 1): 推送 DHCP（DNS 服务器 1）
+Push DHCP (DNS Server 2): 推送 DHCP（DNS 服务器 2）
+Push Redirect-gateway: 推送 Redirect-gateway
+Push Route (Your Home subnet): 推送路由（您的主网络子网）
+Real Address: 实际地址
+Redirect Gateway: 重定向网关
+'Registered City:': 注册城市：
+'Registered Country:': 注册国家：
+'Registered Organisation:': 注册组织：
+'Registered State/Region:': 注册州/地区：
+'Registered Unit:': 注册单位：
+'Registered e-mail:': 注册邮箱：
+Remote-Cert-TLS: Remote-Cert-TLS
+Remote-cert-tls: Remote-cert-tls
+Remove Actions: 删除操作
+Remove All: 全部删除
+Remove All *.ovpn files: 删除所有 *.ovpn 文件
+Remove OpenVPN-UI Database: 删除 OpenVPN-UI 数据库
+Remove PKI: 删除 PKI
+Renew: 续期
+Repeat new user password: 重复新用户密码
+Repeat password: 重复密码
+Repeat user password: 重复用户密码
+Resolv-retry: Resolv-retry
+Restart: 重启
+Restart Actions: 重启操作
+Restart Container: 重启容器
+Restart OpenVPN container: 重启 OpenVPN 容器
+Restart OpenVPN-UI after.: 之后重启 OpenVPN-UI。
+Restart OpenVPN-UI container: 重启 OpenVPN-UI 容器
+Restart Server: 重启服务器
+Restart UI: 重启 UI
+Restart. Current Web session will be disconnected.: 重启。当前 Web 会话将被断开。
+Revocation: 吊销
+Revoke: 吊销
+'Revoke Time:': 吊销时间：
+Revoked: 已吊销
+Route (Guest VPN subnet): 路由（访客 VPN 子网）
+SHA512: SHA512
+Save: 保存
+Save Config: 保存配置
+Save Profile: 保存资料
+Save Vars: 保存变量
+Script-security: Script-security
+? 'Security option for clients, to ensure that the host they connect to is a designated server. Full format option (to disable - comment with #).'
+: '客户端安全选项，确保所连接的主机是指定服务器。完整格式选项（禁用请用 # 注释）。'
+See All Messages: 查看所有消息
+Send Email: 发送邮件
+'Serial:': 序列号：
+Server (Trusted VPN Subnet): 服务器（可信 VPN 子网）
+? Server IP address or DNS hostname which will be used by Client to connect. If you use IP NAT you can set external Internet IP of your server here
+: 客户端连接时使用的服务器 IP 地址或 DNS 主机名。如果使用 IP NAT，可在此填写服务器的外部公网 IP
+? Server Port which will be used by Client to connect. If you use PORT NAT you can set external Internet Port of your server here
+: 客户端连接时使用的服务器端口。如果使用端口 NAT，可在此填写服务器的外部公网端口
+Server Settings: 服务器设置
+Server Time: 服务器时间
+Server time in it's local Time Zone: 服务器本地时区时间
+'Sets the minimum TLS version to accept from the peer. Full format option (to disable - comment with #).': '设置可接受的对端最低 TLS 版本。完整格式选项（禁用请用 # 注释）。'
+Show or Hide Password: 显示或隐藏密码
+Sign In: 登录
+Sign In Icon: 登录图标
+Sign in to start your session: 登录以开始使用
+Sign in with Google: 使用 Google 登录
+Sign out: 退出登录
+Size in bits for your keypairs. The recommended value is 2048, leave it as-is. However can be set up to 4096.: 密钥长度（位），推荐值为 2048，建议保持不变，最高可设为 4096。
+State: 状态
+Static IP: 静态 IP
+Static IP reservations: 静态 IP 预留
+'Status:': 状态：
+'Success:': 成功：
+Support Team: 支持团队
+Swap: 交换分区
+SweetHome: SweetHome
+TCP or UDP server.: TCP 或 UDP 服务器。
+TFAIssuer should have URL format.: 2FA 签发者应为 URL 格式。
+TLS-Crypt: TLS-Crypt
+TLS-Version-Min: TLS-Version-Min
+The Client Organisational Unit of DN Organisation.: 客户端 DN 组织中的组织单位。
+The Client name of DN Organisation.: 客户端 DN 组织名称。
+The Common Name of DN Organisation.: DN 组织的通用名称。
+The New Client e-mail address.: 新客户端的邮箱地址。
+The Organisational Unit of DN Organisation.: DN 组织的组织单位。
+The Server Certificate.: 服务器证书。
+The Server Key.: 服务器密钥。
+The city of DN Organisation.: DN 组织所在城市。
+The e-mail address of DN Organisation.: DN 组织的邮箱地址。
+? The keepalive directive causes ping-like messages to be sent back and forth over the link so that each side knows when the other side has gone down.
+: keepalive 指令会在链路上来回发送类似 ping 的消息，让双方了解对端何时断开。
+The list of ciphers that the client can use.: 客户端可使用的加密算法列表。
+The master Certificate Authority (CA) certificate.: 主证书颁发机构 (CA) 证书。
+The maximum allowed number of concurrently connected clients: 允许同时连接的最大客户端数量
+The name of DN Organisation.: DN 组织名称。
+The two-letter DN Organisational field for Country Code (e.g. UA).: DN 组织字段中的两位国家代码（例如 UA）。
+The two-letter DN Organisational field for country code (e.g. UA).: DN 组织字段中的两位国家代码（例如 UA）。
+The two-letter DN Organisational field for province code (e.g. KY for "Kyiv region").: DN 组织字段中的两位省份代码（例如 KY 表示 "Kyiv 地区"）。
+This Certificate will soon expire!: 此证书即将过期！
+This button will execute all the seteps above, one by one - delete PKI, Server keys, Client certificates and "*.ovpn".: 此按钮将依次执行上述所有步骤：删除 PKI、服务器密钥、客户端证书和 "*.ovpn"。
+This button will execute all the steps above one by one - copy EasyRSA vars and create PKI, CA, Server, DH, TA and CRL.: 此按钮将依次执行上述所有步骤：复制 EasyRSA 变量并创建 PKI、CA、服务器、DH、TA 和 CRL。
+This is EasyRSA VARS file.: 这是 EasyRSA 变量文件。
+This option is used to define the file where OpenVPN Server will save log messages.: 此选项用于指定 OpenVPN 服务器保存日志消息的文件。
+This option is used to set the file where OpenVPN Server will report status.: 此选项用于设置 OpenVPN 服务器报告状态的文件。
+This option is used to set the verbosity level of log messages generated by the OpenVPN server (0 to 4): 此选项用于设置 OpenVPN 服务器日志消息的详细级别（0 到 4）
+This option is used to set the version of OpenVPN Status report file. Used for openvpn-exporters.: 此选项用于设置 OpenVPN 状态报告文件的版本，供 openvpn-exporters 使用。
+This should be implemented on OpenVPN Server side. Number of days before expiration to automatically renew certificates.: 此功能需在 OpenVPN 服务器端实现。表示证书到期前自动续期的天数。
+This user is Admin.: 此用户是管理员。
+This will prevent clients from connecting using their current certificates!: 这将阻止客户端使用其当前证书连接！
+Tls-client: Tls-client
+Toggle navigation: 切换导航
+Topology: 拓扑
+Two Factor Authentication (2FA): 双重身份认证 (2FA)
+'Two Factor Authorisation (2FA) QR Code:': 双重身份认证 (2FA) 二维码：
+UA: UA
+UI: UI
+UI Settings: UI 设置
+Unique 2FA name of the certificate.: 证书的唯一 2FA 名称。
+Unknown: 未知
+Update: 更新
+Update User: 更新用户
+Updated: 更新时间
+Used to push route for Home Network to "VLAN1" (Trusted VPN) subnet clients.: 用于向 "VLAN1"（可信 VPN）子网客户端推送主网络路由。
+Used to redirect all Client traffic via OpenVPN Server.: 用于将所有客户端流量重定向至 OpenVPN 服务器。
+Used to route ("route [Guest subnet]") for Guest Network to for "VLAN2" (Guest Users) subnet clients.: 用于为 "VLAN2"（访客用户）子网客户端设置访客网络路由（"route [Guest subnet]"）。
+Used to set specific User Authentication process (2FA, Radius, etc): 用于设置特定的用户认证流程（2FA、Radius 等）
+User: 用户
+User Image: 用户头像
+User OpenVPN Server will use (non-Windows only).: OpenVPN 服务器使用的用户（仅限非 Windows）。
+Username: 用户名
+Valid: 有效
+Vars Configuration: 变量配置
+Version: 版本
+View Vars: 查看变量
+View all: 查看全部
+View all tasks: 查看所有任务
+View config: 查看配置
+Virtual Address: 虚拟地址
+WIKI page: WIKI 页面
+'Warning:': 警告：
+? When this option uncommented, the OpenVPN server push a default route to the client, which tells client to route all Internet traffic through the VPN tunnel.
+: 启用此选项后，OpenVPN 服务器会向客户端推送默认路由，使客户端将所有互联网流量经由 VPN 隧道转发。
+Which TCP/UDP port should local OpenVPN Server container listen on.: 本地 OpenVPN 服务器容器监听的 TCP/UDP 端口。
+Which tunnel(tun) or bridge(tap) should OpenVPN use.: OpenVPN 使用的隧道 (tun) 或网桥 (tap) 模式。
+Why not buy a new awesome theme?: 为什么不买一个很棒的新主题呢？
+You are administrator. Wow!: 您是管理员，太棒了！
+You can't rollback any actions of this section!: 您无法撤销此区域中的任何操作！
+You have 10 notifications: 您有 10 条通知
+You have 4 messages: 您有 4 条消息
+You have 9 tasks: 您有 9 项任务
+alice@wonderland.ua: alice@wonderland.ua
+api.signal_sent: 信号已发送
+auth-nocache: auth-nocache
+certs.email_body: '%{name} 的证书详情'
+certs.email_subject: '%{name} 的证书信息'
+common.confirm_build_ca: 确定要构建 CA 吗？
+common.confirm_build_server: 确定要构建服务器证书吗？
+common.confirm_copy_vars: 确定要复制 EasyRSA VARs 吗？
+common.confirm_delete_user: 确定要删除此用户吗？
+common.confirm_gen_crl: 确定要生成 CRL 吗？
+common.confirm_gen_dh: 确定要生成 DH 密钥吗？
+common.confirm_gen_ta: 确定要生成 TA 密钥吗？
+common.confirm_init_all: 确定要初始化全部吗？
+common.confirm_init_pki: 确定要初始化 PKI 吗？
+common.confirm_remove_all: 确定要删除所有内容吗？
+common.confirm_remove_db: 确定要删除 OVPN 数据库吗？
+common.confirm_remove_ovpn: 确定要删除所有 *.ovpn 文件吗？
+common.confirm_remove_pki: 确定要删除 PKI 吗？
+common.confirm_remove_static: 确定要删除所有静态 IP 预留吗？
+common.confirm_save: 确定要保存更改吗？
+common.confirm_save_manual: 确定要保存手动配置吗？
+common.dark: 深色
+common.light: 浅色
+errors.invalid_credentials: 用户名或密码错误
+flash.cert_burned: 证书 %{0}（序列号 %{1}）已删除
+flash.cert_created: 证书 %{0} 已创建
+flash.cert_renewed: 证书 %{0}（%{1}，序列号 %{2}）已续期
+flash.cert_revoked: 证书 %{0}（序列号 %{1}）已吊销
+flash.client_template_updated: 客户端模板已保存
+flash.config_updated: 配置已保存
+flash.config_updated_not_reloaded: 配置已保存，但 OpenVPN 重载失败：%{0}
+flash.container_restarted: 容器 %{0} 已重启
+flash.logged_in: 登录成功
+flash.logged_in_google: 已使用 Google 登录成功
+flash.logged_out: 已退出登录
+flash.password_hash_failed: 无法加密密码
+flash.pki_deleted: PKI 操作 %{0} 已完成
+flash.pki_initialized: PKI 操作 %{0} 已完成
+flash.profile_updated: 个人资料已更新
+flash.settings_updated: 设置已保存
+flash.user_created: 用户 %{0} 已创建
+flash.user_deleted: 用户 %{0} 已删除
+flash.user_exists: 用户 %{0} 已存在
+flash.user_updated: 用户 %{0} 已更新
+guide: 指南
+here: 此处
+login.access_denied: 该用户未被允许访问 OpenVPN-UI 管理界面
+login.google_denied: 您的邮箱不允许登录
+nav.language: 语言
+nobody: nobody
+nogroup: nogroup
+openvpn:2080: openvpn:2080
+or in the official: 或参阅官方
+org: org
+page.certificates: 证书
+page.easyrsa_vars: EasyRSA 变量
+page.logs: OpenVPN - 日志
+page.maintenance: 维护
+page.openvpn_client_configuration: 客户端设置
+page.openvpn_server_configuration: 服务器设置
+page.profile_configuration: 个人资料配置
+page.status: OpenVPN
+page.ui_settings: OpenVPN - 设置
+persist-key: persist-key
+persist-tun: persist-tun
+pki/ca.crt: pki/ca.crt
+pki/crl.pem: pki/crl.pem
+pki/dh.pem: pki/dh.pem
+pki/ipp.txt: pki/ipp.txt
+pki/issued/server.crt: pki/issued/server.crt
+pki/private/server.key: pki/private/server.key
+push "dhcp-option DNS 1.0.0.1": push "dhcp-option DNS 1.0.0.1"
+push "dhcp-option DNS 8.8.8.8": push "dhcp-option DNS 8.8.8.8"
+push "redirect-gateway def1 bypass-dhcp": push "redirect-gateway def1 bypass-dhcp"
+push "route 10.0.60.0 255.255.255.0": push "route 10.0.60.0 255.255.255.0"
+redirect-gateway def1: redirect-gateway def1
+remote-cert-tls client: remote-cert-tls client
+remote-cert-tls server: remote-cert-tls server
+resolv-retry infinite: resolv-retry infinite
+route 10.0.71.0 255.255.255.0: route 10.0.71.0 255.255.255.0
+server 10.0.70.0 255.255.255.0: server 10.0.70.0 255.255.255.0
+subnet: subnet
+sweet@home.ua: sweet@home.ua
+tcp: tcp
+tls-client: tls-client
+tls-crypt pki/ta.key: tls-crypt pki/ta.key
+tls-version-min 1.2: tls-version-min 1.2
+tun: tun
+udp: udp
+up to 10 min: 最多 10 分钟
+validation.email: 邮箱地址格式无效
+validation.min_size: 至少需要 6 个字符
+validation.password_mismatch: 两次输入的密码不一致
+validation.required: 此字段为必填项
+virtual IP address associations. Used for Client static IP configuration.: 虚拟 IP 地址关联，用于客户端静态 IP 配置。
+with Google: 使用 Google
+certs.email_greeting: 尊敬的 %{name}：
+certs.email_intro: 以下是您的新 VPN 证书详情。
+certs.email_name: 名称
+certs.email_tfa: 双重身份认证 (2FA) 名称（如适用）
+certs.email_registered: 该证书注册邮箱为 %{email}，有效期至 %{expiration}。
+certs.email_closing: 请妥善保管。
+certs.email_signature: '%{org} 工程团队 敬上'

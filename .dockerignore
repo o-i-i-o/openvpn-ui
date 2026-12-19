@@ -1,0 +1,7 @@
+.git
+.github
+docs
+target
+swagger
+data.db
+*.db

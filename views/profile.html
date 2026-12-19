@@ -1,18 +1,18 @@
-{{ template "layout/base.html" . }}
+{% extends "layout/base.html" %}
 
-{{define "head"}}
-<title>OpenVPN</title>
-{{end}}
+{% block head %}
+<title>{{ t("Profile Configuration") }}</title>
+{% endblock %}
 
-{{define "body"}}
+{% block body %}
 
 
 <div class="card">
   <div class="card-header d-flex p-0">
     <ul class="nav nav-pills ml-left p-2">
-      <li class="nav-item"><a class="nav-link active" href="#tab_1" data-toggle="tab">Edit own Profile</a></li>
-      {{ if .Userinfo.IsAdmin }} <li class="nav-item"><a class="nav-link" href="#tab_2" data-toggle="tab">Creating new Profiles</a></li> {{ else }}{{ end }}
-      {{ if .Userinfo.IsAdmin }} <li class="nav-item"><a class="nav-link" href="#tab_3" data-toggle="tab">Managing Profiles</a></li> {{ else }}{{ end }}
+      <li class="nav-item"><a class="nav-link active" href="#tab_1" data-toggle="tab">{{ t("Edit own Profile") }}</a></li>
+      {% if Userinfo.IsAdmin %} <li class="nav-item"><a class="nav-link" href="#tab_2" data-toggle="tab">{{ t("Creating new Profiles") }}</a></li> {% else %}{% endif %}
+      {% if Userinfo.IsAdmin %} <li class="nav-item"><a class="nav-link" href="#tab_3" data-toggle="tab">{{ t("Managing Profiles") }}</a></li> {% else %}{% endif %}
     </ul>
   </div>
   <div class="card-body">
@@ -20,238 +20,237 @@
 
       <!--TAB1-->
       <div class="tab-pane active" id="tab_1">
-        <h3>Editing {{ .Userinfo.Name }}'s profile</h3>{{ if .Userinfo.IsAdmin }}<span class="text-muted"> You are administrator. Wow!</span> {{ else }}{{ end }}
-        {{template "common/alert.html" .}}
-        <form id="ProfileEdit" role="form" action="{{urlfor "ProfileController.Post"}}" method="post">
+        <h3>{{ t("Editing") }} {{ Userinfo.Name }}{{ t("'s profile") }}</h3>{% if Userinfo.IsAdmin %}<span class="text-muted"> {{ t("You are administrator. Wow!") }}</span> {% else %}{% endif %}
+        {% include "common/alert.html" %}
+        <form id="ProfileEdit" role="form" action="/profile" method="post">
           <div class="card-body">
 
             <div class="form-group">
-              <label class="col-form-label" for="login">Login</label>
+              <label class="col-form-label" for="login">{{ t("Login") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fas fa-user"></i></span>
                 </div>
-                <input type="text" class="form-control" id="login" name="Login" placeholder="{{ .profile.Login }}" value="{{ .profile.Login }}" disabled>
+                <input type="text" class="form-control" id="login" name="Login" placeholder="{{ profile.Login }}" value="{{ profile.Login }}" disabled>
               </div>
             </div>
 
-            <div class="form-group {{if field_error_exist .validation "Name" }}has-error{{end}}">
-              <label class="col-form-label" for="name">Name</label>
+            <div class="form-group {% if field_error_exist(validation, "Name") %}has-error{% endif %}">
+              <label class="col-form-label" for="name">{{ t("Name") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fas fa-user-plus"></i></span>
                 </div>
-                <input type="text" class="form-control" id="name" name="Name" placeholder="Enter name" value="{{ .profile.Name }}">
-                <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "Name" }}</span>
+                <input type="text" class="form-control" id="name" name="Name" placeholder="{{ t("Enter name") }}" value="{{ profile.Name }}">
+                <span class="text-muted"> {% set fvalid = field_error_message(validation, "Name") %}{% include "common/fvalid.html" %}</span>
               </div>
             </div>
 
-            <div class="form-group {{if field_error_exist .validation "Email" }}has-error{{end}}">
-              <label class="col-form-label" for="email">Email address</label>
+            <div class="form-group {% if field_error_exist(validation, "Email") %}has-error{% endif %}">
+              <label class="col-form-label" for="email">{{ t("Email address") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fas fa-envelope"></i></span>
                 </div>
-                <input type="email" class="form-control" id="email" name="Email" placeholder="Enter email" value="{{ .profile.Email }}">
-                <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "Email" }}</span>
+                <input type="email" class="form-control" id="email" name="Email" placeholder="{{ t("Enter email") }}" value="{{ profile.Email }}">
+                <span class="text-muted"> {% set fvalid = field_error_message(validation, "Email") %}{% include "common/fvalid.html" %}</span>
               </div>
             </div>
 
-            <div class="form-group {{if field_error_exist .validation "Password" }}has-error{{end}}">
-              <label class="col-form-label" for="password">New Password</label>
+            <div class="form-group {% if field_error_exist(validation, "Password") %}has-error{% endif %}">
+              <label class="col-form-label" for="password">{{ t("New Password") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fas fa-lock"></i></span>
                 </div>
-                <input type="password" class="form-control" id="password" name="Password" placeholder="Enter password">
-                <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "Password" }}</span>
+                <input type="password" class="form-control" id="password" name="Password" placeholder="{{ t("Enter password") }}">
+                <span class="text-muted"> {% set fvalid = field_error_message(validation, "Password") %}{% include "common/fvalid.html" %}</span>
               </div>
             </div>
 
-            <div class="form-group {{if field_error_exist .validation "Repassword" }}has-error{{end}}">
-              <label class="col-form-label" for="Repassword">Repeat password</label>
+            <div class="form-group {% if field_error_exist(validation, "Repassword") %}has-error{% endif %}">
+              <label class="col-form-label" for="Repassword">{{ t("Repeat password") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fas fa-lock"></i></span>
                 </div>
-                <input type="password" class="form-control" id="Repassword" name="Repassword" placeholder="Repeat password">
-                <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "Repassword" }}</span>
+                <input type="password" class="form-control" id="Repassword" name="Repassword" placeholder="{{ t("Repeat password") }}">
+                <span class="text-muted"> {% set fvalid = field_error_message(validation, "Repassword") %}{% include "common/fvalid.html" %}</span>
               </div>
             </div>
 
-            {{ .xsrfdata }}
+
           </div>
 
           <div class="modal-footer justify-content-between">
-            <button type="submit" class="btn btn-primary" form="ProfileEdit" style="width: 135px;">Save Profile</button>
+            <button type="submit" class="btn btn-primary" form="ProfileEdit" style="width: 135px;">{{ t("Save Profile") }}</button>
           </div>
         </form>
       </div>
-      
+
 
       <!--TAB2-->
       <div class="tab-pane" id="tab_2">
-        <h3>Create new profile</h3>
-        {{template "common/alert.html" .}}
-        <form id="ProfileCreate" role="form" action="{{urlfor "ProfileController.Create"}}" method="post">
+        <h3>{{ t("Create new profile") }}</h3>
+        {% include "common/alert.html" %}
+        <form id="ProfileCreate" role="form" action="/profile/create" method="post">
           <div class="card-body">
 
             <div class="form-group">
-              <label class="col-form-label" for="newlogin">Login</label>
+              <label class="col-form-label" for="newlogin">{{ t("Login") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fas fa-user"></i></span>
                 </div>
-                <input type="text" class="form-control" id="newlogin" name="NewLogin" placeholder="Enter login">
+                <input type="text" class="form-control" id="newlogin" name="NewLogin" placeholder="{{ t("Enter login") }}">
               </div>
             </div>
 
-            <div class="custom-control custom-checkbox form-group {{if field_error_exist .validation "IsAdmin" }}has-error{{end}}">
+            <div class="custom-control custom-checkbox form-group {% if field_error_exist(validation, "IsAdmin") %}has-error{% endif %}">
               <input class="custom-control-input custom-control-input-danger" type="checkbox" id="isadmin" name="IsAdmin">
-              <label for="isadmin" class="custom-control-label" style="color: #dd4b39;">This user is Admin.</label> <span class="text-muted"> 
-                &nbsp; Not Admins can maintain Certificates, view Logs and Connections. Server configuration and User management is not accessible.</span>
+              <label for="isadmin" class="custom-control-label" style="color: #dd4b39;">{{ t("This user is Admin.") }}</label> <span class="text-muted">
+                {{ t("Not Admins can maintain Certificates, view Logs and Connections. Server configuration and User management is not accessible.") }}</span>
             </div>
 
-            <div class="form-group {{if field_error_exist .validation "NewName" }}has-error{{end}}">
-              <label class="col-form-label" for="newname">Name</label>
+            <div class="form-group {% if field_error_exist(validation, "NewName") %}has-error{% endif %}">
+              <label class="col-form-label" for="newname">{{ t("Name") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fas fa-user-plus"></i></span>
                 </div>
-                <input type="text" class="form-control" id="newname" name="NewName" placeholder="Enter name">
-                <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "NewName" }}</span>
+                <input type="text" class="form-control" id="newname" name="NewName" placeholder="{{ t("Enter name") }}">
+                <span class="text-muted"> {% set fvalid = field_error_message(validation, "NewName") %}{% include "common/fvalid.html" %}</span>
               </div>
             </div>
 
-            <div class="form-group {{if field_error_exist .validation "NewEmail" }}has-error{{end}}">
-              <label class="col-form-label" for="email">Email address</label>
+            <div class="form-group {% if field_error_exist(validation, "NewEmail") %}has-error{% endif %}">
+              <label class="col-form-label" for="email">{{ t("Email address") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fa fa-envelope"></i></span>
                 </div>
-                <input type="email" class="form-control" id="newemail" name="NewEmail" placeholder="Enter email">
-                <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "NewEmail" }}</span>
+                <input type="email" class="form-control" id="newemail" name="NewEmail" placeholder="{{ t("Enter email") }}">
+                <span class="text-muted"> {% set fvalid = field_error_message(validation, "NewEmail") %}{% include "common/fvalid.html" %}</span>
               </div>
             </div>
 
-            <div class="form-group {{if field_error_exist .validation "NewPassword" }}has-error{{end}}">
-              <label class="col-form-label" for="newpassword">Enter user password</label>
+            <div class="form-group {% if field_error_exist(validation, "NewPassword") %}has-error{% endif %}">
+              <label class="col-form-label" for="newpassword">{{ t("Enter user password") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fas fa-lock"></i></span>
                 </div>
-                <input type="password" class="form-control" id="newpassword" name="NewPassword" placeholder="Enter new user password">
-                <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "NewPassword" }}</span>
+                <input type="password" class="form-control" id="newpassword" name="NewPassword" placeholder="{{ t("Enter new user password") }}">
+                <span class="text-muted"> {% set fvalid = field_error_message(validation, "NewPassword") %}{% include "common/fvalid.html" %}</span>
               </div>
             </div>
-            <div class="form-group {{if field_error_exist .validation "NewRepassword" }}has-error{{end}}">
-              <label class="col-form-label" for="newrepassword">Repeat user password</label>
+            <div class="form-group {% if field_error_exist(validation, "NewRepassword") %}has-error{% endif %}">
+              <label class="col-form-label" for="newrepassword">{{ t("Repeat user password") }}</label>
               <div class="input-group mb-3">
                 <div class="input-group-prepend">
                   <span class="input-group-text"><i class="fas fa-lock"></i></span>
                 </div>
-                <input type="password" class="form-control" id="newrepassword" name="NewRepassword" placeholder="Repeat new user password">
-                <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "NewRepassword" }}</span>
+                <input type="password" class="form-control" id="newrepassword" name="NewRepassword" placeholder="{{ t("Repeat new user password") }}">
+                <span class="text-muted"> {% set fvalid = field_error_message(validation, "NewRepassword") %}{% include "common/fvalid.html" %}</span>
               </div>
             </div>
           </div>
 
           <div class="modal-footer justify-content-between">
-            <button type="submit" class="btn btn-primary" style="width: 135px;">Create Profile</button>
+            <button type="submit" class="btn btn-primary" style="width: 135px;">{{ t("Create Profile") }}</button>
           </div>
 
         </form>
       </div>
- 
+
 
       <!--TAB3-->
       <div class="tab-pane" id="tab_3">
-        <h3>Profiles management</h3>
-        {{template "common/alert.html" .}}
+        <h3>{{ t("Profiles management") }}</h3>
+        {% include "common/alert.html" %}
         <div class="table-responsive">
           <table class="table no-margin">
             <thead>
             <tr>
-              <th>Id</th>
-              <th>Admin</th>
-              <th>Login</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Created</th>
-              <th>Last Login</th>
-              <th>Updated</th>
-              <th>Action</th>
+              <th>{{ t("Id") }}</th>
+              <th>{{ t("Admin") }}</th>
+              <th>{{ t("Login") }}</th>
+              <th>{{ t("Name") }}</th>
+              <th>{{ t("Email") }}</th>
+              <th>{{ t("Created") }}</th>
+              <th>{{ t("Last Login") }}</th>
+              <th>{{ t("Updated") }}</th>
+              <th>{{ t("Action") }}</th>
             </tr>
             </thead>
             <tbody>
-              {{range .users}}
-              <form action="/profile/edit/{{ .Id }}" method="post">
+              {% for user in users %}
+              <form action="/profile/edit/{{ user.Id }}" method="post">
                 <tr>
                   <td>
-                      {{ .Id }}
+                      {{ user.Id }}
                   </td>
                   <td>
-                    {{ if .IsAdmin }}
+                    {% if user.IsAdmin %}
                     <i class="fa fa-fw fa-check-circle" style="color: #00a65a; font-size: 17px;" ></i>
-                    {{ else }}
+                    {% else %}
                     <i class="fa fa-fw fa-minus-circle" style="color: #dd4b39; font-size: 17px;" ></i>
-                    {{ end }}
+                    {% endif %}
                   </td>
                     <td>
-                      {{ .Login }}
+                      {{ user.Login }}
                     </td>
                     <td>
-                      {{ if eq .Id 1 }}
-                        {{ .Name }}
-                      {{else}}
-                        <input type="text" name="name" value="{{ .Name }}" size="10" required>
-                      {{end}}
+                      {% if (user.Id == 1) %}
+                        {{ user.Name }}
+                      {% else %}
+                        <input type="text" name="name" value="{{ user.Name }}" size="10" required>
+                      {% endif %}
                     </td>
                     <td>
-                      {{ if eq .Id 1 }}
-                        {{ .Email }}
-                      {{else}}
-                        <input type="email" name="email" value="{{ .Email }}" size="17" required>
-                      {{end}}
+                      {% if (user.Id == 1) %}
+                        {{ user.Email }}
+                      {% else %}
+                        <input type="email" name="email" value="{{ user.Email }}" size="17" required>
+                      {% endif %}
                     </td>
                     <td>
-                      {{ dateformat .Created "2006-01-02 15:04" }}
+                      {{ dateformat(user.Created, "2006-01-02 15:04") }}
                     </td>
-                    {{ $lastLoginTime := dateformat .Lastlogintime "2006-01-02 15:04" }}
-                    {{if eq $lastLoginTime "0001-01-01 00:00"}}
+                    {% set lastLoginTime = dateformat(user.Lastlogintime, "2006-01-02 15:04") %}
+                    {% if (lastLoginTime == "0001-01-01 00:00") %}
                     <td>
-                     Not used
+                     {{ t("Not used") }}
                     </td>
-                    {{else}}
+                    {% else %}
                     <td>
-                      {{ dateformat .Lastlogintime "2006-01-02 15:04" }}
+                      {{ dateformat(user.Lastlogintime, "2006-01-02 15:04") }}
                     </td>
-                    {{end}}
+                    {% endif %}
+                    <td>
+                      {{ dateformat(user.Updated, "2006-01-02 15:04") }}
                     </td>
                     <td>
-                      {{ dateformat .Updated "2006-01-02 15:04" }}
-                    </td>
-                    <td>
-                      {{ if eq .Id 1 }}
-                      <a class="btn btn-default btn-xs" disabled>Update</a>
-                      {{else}}
-                      <input type="submit" class="btn btn-primary btn-xs" title="Update User" style="font-size: 70%;" value="Update">
-                      {{end}}
-                      {{ if eq .Id 1 }}
-                      <a class="btn btn-default btn-xs" disabled>Delete</a>
-                      {{else}}
-                      <a href="{{urlfor "ProfileController.DeleteUser" ":key" .Id}}" class="btn btn-danger btn-xs" title="Burn" style="font-size: 70%" onclick="return confirm('Are you sure you want to delete this user?');">
-                        Delete
+                      {% if (user.Id == 1) %}
+                      <a class="btn btn-default btn-xs" disabled>{{ t("Update") }}</a>
+                      {% else %}
+                      <input type="submit" class="btn btn-primary btn-xs" title="{{ t("Update User") }}" style="font-size: 70%;" value="{{ t("Update") }}">
+                      {% endif %}
+                      {% if (user.Id == 1) %}
+                      <a class="btn btn-default btn-xs" disabled>{{ t("Delete") }}</a>
+                      {% else %}
+                      <a href="/profile/delete/{{ user.Id }}" class="btn btn-danger btn-xs" title="{{ t("Burn") }}" style="font-size: 70%" onclick="return confirm('{{ t("common.confirm_delete_user") }}');">
+                        {{ t("Delete") }}
                       </a>
-                      {{end}}
+                      {% endif %}
                     </td>
                 </tr>
               </form>
 
-              {{end}}
+              {% endfor %}
               </tbody>
             </table>
-          
+
         </div>
       </div>
 
@@ -259,4 +258,4 @@
   </div>
 </div>
 
-{{end}}
+{% endblock %}

@@ -1,94 +1,82 @@
 <!DOCTYPE html>
-<html>
-	<head>
-		{{template "common/header.html" .}}
-		{{template "head" .}}
-	</head>
+<html lang="{{ locale }}">
+  <head>
+    {% include "common/header.html" %}
+    {% block head %}{% endblock %}
+  </head>
   <body class="hold-transition layout-top-nav">
   <div class="wrapper">
       <nav class="main-header navbar navbar-expand-md navbar-white navbar-light">
         <div class="container">
-            <a href="{{urlfor "MainController.Get"}}" class="navbar-brand">
-              <img src="/static/img/openvpn-win.svg" alt="OpenVPN UI Logo" class="brand-image img-circle elevation-3"
-              style="opacity: .8">
-              <span class="brand-text font-weight-light"><b>OpenVPN</b> UI</span></a>
-              <button class="navbar-toggler order-1" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <a href="/" class="navbar-brand">
+              <img src="/static/img/openvpn-win.svg" alt="{{ t("OpenVPN UI Logo") }}" class="brand-image img-circle elevation-3" style="opacity: .8">
+              <span class="brand-text font-weight-light"><b>{{ t("OpenVPN") }}</b> {{ t("UI") }}</span></a>
+              <button class="navbar-toggler order-1" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="{{ t("Toggle navigation") }}">
                 <span class="navbar-toggler-icon"></span>
-                </button>
+              </button>
 
-          <!-- Collect the nav links, forms, and other content for toggling -->
           <div class="collapse navbar-collapse pull-left" id="navbarCollapse">
-            {{ template "common/header-top-menu.html" . }}
+            {% include "common/header-top-menu.html" %}
           </div>
-          <!-- /.navbar-collapse -->
-          <!-- Navbar Right Menu -->
           <div class="navbar-custom-menu">
             <ul class="nav navbar-nav">
-              <!--template "common/header-notifications.html" . -->
-              {{ template "common/header-account-menu.html" . }}
+              {% include "common/header-account-menu.html" %}
+              <li class="nav-item dropdown">
+                <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" title="{{ t('nav.language') }}">
+                  <i class="fas fa-globe"></i> {{ locale }}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-right">
+                  {% for l in locales %}
+                  <li><a class="dropdown-item{% if l.code == locale %} active{% endif %}" href="/language/{{ l.code }}">{{ l.label }}</a></li>
+                  {% endfor %}
+                </ul>
+              </li>
+              <li class="nav-item">
+                <div class="custom-control custom-switch mt-2">
+                  <input type="checkbox" class="custom-control-input" id="checkbox">
+                  <label class="custom-control-label" for="checkbox" id="theme-label">{{ t('common.light') }}</label>
+                </div>
+              </li>
             </ul>
           </div>
-          <!-- /.navbar-custom-menu -->
-      <ul class="navbar-nav ml-auto">
-        <li class="nav-item">
-          <div class="custom-control custom-switch">
-            <input type="checkbox" class="custom-control-input" id="checkbox">
-            <label class="custom-control-label" for="checkbox" id="theme-label">Light</label>
-          </div>
-        </li>
-      </ul>
-
-
         </div>
-        <!-- /.container-fluid -->
       </nav>
-    </header>
-    <!-- Full Width Column -->
+
     <div class="content-wrapper">
       <div class="container">
-        {{ template "common/header-top-navigation.html" . }}
-
-      <!-- Main content -->
-      <section class="content">
-        {{ template "body" . }}
-      </section>
-
-	{{template "common/footer.html" .}}
-	</body>
-</html>
+        {% include "common/header-top-navigation.html" %}
+        <section class="content">
+          {% block body %}{% endblock %}
+        </section>
+      </div>
+    </div>
+    {% include "common/footer.html" %}
+  </div>
 
 <script>
-  // Get a reference to the checkbox element
-  const checkbox = document.getElementById('checkbox');
-
-  // Get a reference to the label element
-	const themeLabel = document.getElementById('theme-label');
-
-
-  // Get a reference to the body element
-  const body = document.body;
-
-  // Check localStorage for the user's theme preference
-  const savedTheme = localStorage.getItem('theme');
-  if (savedTheme === 'dark') {
-    body.classList.add('dark-mode');
-    checkbox.checked = true;
-    themeLabel.textContent = 'Dark';
-  }
-
-  // Add an event listener to the checkbox for changes
-  checkbox.addEventListener('change', function () {
-    // Toggle the "dark-mode" class on the body element
-    body.classList.toggle('dark-mode', checkbox.checked);
-    
-		// Update the label text based on the checkbox state
-		themeLabel.textContent = checkbox.checked ? 'Dark' : 'Light';
-
-    // Save the user's preference in localStorage
-    if (checkbox.checked) {
-      localStorage.setItem('theme', 'dark');
-    } else {
-      localStorage.removeItem('theme');
+  (function () {
+    const i18n = window.UI_I18N || {};
+    const lightLabel = i18n['common.light'] || 'Light';
+    const darkLabel = i18n['common.dark'] || 'Dark';
+    const checkbox = document.getElementById('checkbox');
+    const themeLabel = document.getElementById('theme-label');
+    const body = document.body;
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+      body.classList.add('dark-mode');
+      checkbox.checked = true;
+      themeLabel.textContent = darkLabel;
     }
-  });
+    checkbox.addEventListener('change', function () {
+      body.classList.toggle('dark-mode', checkbox.checked);
+      themeLabel.textContent = checkbox.checked ? darkLabel : lightLabel;
+      if (checkbox.checked) {
+        localStorage.setItem('theme', 'dark');
+      } else {
+        localStorage.removeItem('theme');
+      }
+    });
+  })();
 </script>
+</body>
+</html>

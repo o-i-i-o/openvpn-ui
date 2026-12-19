@@ -1,21 +1,21 @@
-{{ template "layout/base.html" . }}
+{% extends "layout/base.html" %}
 
-{{define "head"}}
-<title>OpenVPN - Settings</title>
-{{end}}
+{% block head %}
+<title>{{ t("Certificates") }}</title>
+{% endblock %}
 
-{{define "body"}}
+{% block body %}
 
 <div class="row">
   <div class="col-md-12">
     <div class="card card-default">
       <div class="card-header">
-        <h3 class="card-title"> {{ if eq (printf "%d" $.SettingsC.FuncMode) "1" }}2FA Authorisation is <b style="color: #00a65a;">Enabled</b></h3>{{else}}<h3 class="card-title"> Client Certificates</h3>{{end}}
+        <h3 class="card-title"> {% if ((SettingsC.FuncMode|string) == "1") %}{{ t("2FA Authorisation is") }} <b style="color: #00a65a;">{{ t("Enabled") }}</b></h3>{% else %}<h3 class="card-title"> {{ t("Client Certificates") }}</h3>{% endif %}
         <div class="card-tools">
           <button type="button" class="btn btn-tool" data-card-widget="collapse">
           <i class="fa fa-minus"></i></button>
         </div>
-      </div> 
+      </div>
 
       <!-- /.box-header -->
 
@@ -25,171 +25,171 @@
           <table class="table no-margin">
             <thead>
             <tr>
-              <th>Name</th>
-              <th>State</th>
-              <th>Static IP</th>
-              <th>Expiration</th>
-              <th>Revocation</th>
+              <th>{{ t("Name") }}</th>
+              <th>{{ t("State") }}</th>
+              <th>{{ t("Static IP") }}</th>
+              <th>{{ t("Expiration") }}</th>
+              <th>{{ t("Revocation") }}</th>
               <!--th>Serial</th-->
-              <th>Details</th>
-              <th>Actions</th>
+              <th>{{ t("Details") }}</th>
+              <th>{{ t("Actions") }}</th>
             </tr>
             </thead>
             <tbody>
 
-            {{range .certificates}}
-              {{ if ne .Details.Name "server"}}
+            {% for cert in certificates %}
+              {% if (cert.Details.Name != "server") %}
               <tr>
                   <td>
-                    <a href="{{urlfor "CertificatesController.Download" ":key" .Details.Name}}">
-                      {{ .Details.Name }}
+                    <a href="/certificates/{{ cert.Details.Name }}">
+                      {{ cert.Details.Name }}
                     </a>
                   </td>
-                  {{if and (eq .Revocation "") (not .IsExpiring)}}
+                  {% if ((cert.Revocation == "") and (not cert.IsExpiring)) %}
                     <td>
-                      <i class="fa fa-fw fa-check-circle" style="color: #00a65a; font-size: 17px;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"></i>
+                      <i class="fa fa-fw fa-check-circle" style="color: #00a65a; font-size: 17px;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"></i>
                     </td>
-                  {{else if and (eq .Revocation "") .IsExpiring}}
+                  {% elif ((cert.Revocation == "") and cert.IsExpiring)%}
                     <td>
-                      <i class="fa fa-fw fa-exclamation-circle" style="color: #f39c12; font-size: 17px;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"></i>
+                      <i class="fa fa-fw fa-exclamation-circle" style="color: #f39c12; font-size: 17px;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"></i>
                     </td>
-                  {{else}}
+                  {% else %}
                     <td>
-                      <i class="fa fa-fw fa-times-circle" style="color: #dd4b39; font-size: 17px;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"></i>
+                      <i class="fa fa-fw fa-times-circle" style="color: #dd4b39; font-size: 17px;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"></i>
                     </td>
-                  {{end}}
+                  {% endif %}
                     <td>
-                      <p class="text-muted" style="font-size: 90%;">{{ .Details.LocalIP }}</p>
+                      <p class="text-muted" style="font-size: 90%;">{{ cert.Details.LocalIP }}</p>
                     </td>
 
-                  {{if and (eq .Revocation "") (not .IsExpiring)}}
+                  {% if ((cert.Revocation == "") and (not cert.IsExpiring)) %}
                     <td>
-                      <a class="btn btn-success btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ dateformat .ExpirationT "2006-01-02 15:04"}}</b></a>
+                      <a class="btn btn-success btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ dateformat(cert.ExpirationT, "2006-01-02 15:04") }}</b></a>
                     </td>
-                  {{else if and (eq .Revocation "") .IsExpiring}}
+                  {% elif ((cert.Revocation == "") and cert.IsExpiring)%}
                     <td>
-                      <a class="btn btn-warning btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ dateformat .ExpirationT "2006-01-02 15:04"}}</b></a>
+                      <a class="btn btn-warning btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ dateformat(cert.ExpirationT, "2006-01-02 15:04") }}</b></a>
                     </td>
-                  {{else}}
+                  {% else %}
                     <td>
-                      <a class="btn btn-danger btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ dateformat .ExpirationT "2006-01-02 15:04"}}</b></a>
+                      <a class="btn btn-danger btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ dateformat(cert.ExpirationT, "2006-01-02 15:04") }}</b></a>
                     </td>
-                  {{end}}
+                  {% endif %}
 
-                  {{if eq .Revocation ""}}
+                  {% if (cert.Revocation == "") %}
                     <td></td>
-                  {{else}}
+                  {% else %}
                     <td>
-                      <a class="btn btn-danger btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ dateformat .RevocationT "2006-01-02 15:04"}}</b></a>
+                      <a class="btn btn-danger btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ dateformat(cert.RevocationT, "2006-01-02 15:04") }}</b></a>
                     </td>
-                  {{end}}
+                  {% endif %}
                     <!--td>
-                      <p class="text-muted" style="font-size: 70%;">{{ .Serial }}</p>
+                      <p class="text-muted" style="font-size: 70%;">{{ cert.Serial }}</p>
                     </td-->
-                  {{if and (eq .Revocation "") (not .IsExpiring)}}
+                  {% if ((cert.Revocation == "") and (not cert.IsExpiring)) %}
                     <td>
-                      <a class="btn btn-success btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ .Details.CN }}</b></a>
-                      <a class="btn btn-success btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ .Details.Email }}</b></a>
+                      <a class="btn btn-success btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ cert.Details.CN }}</b></a>
+                      <a class="btn btn-success btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ cert.Details.Email }}</b></a>
                     </td>
-                  {{else if and (eq .Revocation "") .IsExpiring}}
+                  {% elif ((cert.Revocation == "") and cert.IsExpiring)%}
                     <td>
-                      <a class="btn btn-warning btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ .Details.CN }}</b></a>
-                      <a class="btn btn-warning btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ .Details.Email }}</b></a>
+                      <a class="btn btn-warning btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ cert.Details.CN }}</b></a>
+                      <a class="btn btn-warning btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ cert.Details.Email }}</b></a>
                     </td>
-                  {{else}}
+                  {% else %}
                     <td>
-                      <a class="btn btn-danger btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ .Details.CN }}</b></a>
-                      <a class="btn btn-danger btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ .Details.CN }}-modal"><b style="font-size: 80%;">{{ .Details.Email }}</b></a>
+                      <a class="btn btn-danger btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ cert.Details.CN }}</b></a>
+                      <a class="btn btn-danger btn-xs" style="font-size: 80%;" data-toggle="modal" data-target="#{{ cert.Details.CN }}-modal"><b style="font-size: 80%;">{{ cert.Details.Email }}</b></a>
                     </td>
-                  {{end}}
+                  {% endif %}
                     <td class="align-middle">
-                  {{ if and (eq .Revocation "") (ne .Details.Name "") }}
-                      <a href="{{urlfor "CertificatesController.Renew" ":key" .Details.Name ":localip" .Details.LocalIP ":serial" .Serial ":tfaname" .Details.TFAName}}" class="btn btn-primary btn-xs" title="Renew" style="font-size: 80%;">Renew</a>
-                  {{else}}
-                      <a class="btn btn-default btn-xs" disabled>Renew</a>
-                  {{end}}
+                  {% if ((cert.Revocation == "") and (cert.Details.Name != "")) %}
+                      <a href="/certificates/renew/{{ cert.Details.Name }}/{{ cert.Details.LocalIP }}/{{ cert.Serial }}/{{ cert.Details.TFAName }}" class="btn btn-primary btn-xs" title="{{ t("Renew") }}" style="font-size: 80%;">{{ t("Renew") }}</a>
+                  {% else %}
+                      <a class="btn btn-default btn-xs" disabled>{{ t("Renew") }}</a>
+                  {% endif %}
 
-                  {{ if and (eq .Revocation "") (ne .Details.Name "") }}
-                      <a href="{{urlfor "CertificatesController.Revoke" ":key" .Details.Name ":serial" .Serial ":tfaname" .Details.TFAName}}" class="btn btn-warning btn-xs" title="Revoke" style="font-size: 80%;">Revoke</a>
-                  {{else}}
-                      <a class="btn btn-default btn-xs" disabled>Revoke</a>
-                  {{end}}
-                  {{ if eq .Revocation ""}}
-                      <a class="btn btn-default btn-xs" disabled>Delete</a>
-                  {{else}}
-                      <a href="{{urlfor "CertificatesController.Burn" ":key" .Details.CN ":serial" .Serial ":tfaname" .Details.TFAName}}" class="btn btn-danger btn-xs" title="Burn" style="font-size: 80%;">Delete</a>
-                  {{end}}
+                  {% if ((cert.Revocation == "") and (cert.Details.Name != "")) %}
+                      <a href="/certificates/revoke/{{ cert.Details.Name }}/{{ cert.Serial }}/{{ cert.Details.TFAName }}" class="btn btn-warning btn-xs" title="{{ t("Revoke") }}" style="font-size: 80%;">{{ t("Revoke") }}</a>
+                  {% else %}
+                      <a class="btn btn-default btn-xs" disabled>{{ t("Revoke") }}</a>
+                  {% endif %}
+                  {% if (cert.Revocation == "") %}
+                      <a class="btn btn-default btn-xs" disabled>{{ t("Delete") }}</a>
+                  {% else %}
+                      <a href="/certificates/burn/{{ cert.Details.CN }}/{{ cert.Serial }}/{{ cert.Details.TFAName }}" class="btn btn-danger btn-xs" title="{{ t("Burn") }}" style="font-size: 80%;">{{ t("Delete") }}</a>
+                  {% endif %}
                     </td>
               </tr>
-              <div id="{{ .Details.CN }}-modal" class="modal fade">
+              <div id="{{ cert.Details.CN }}-modal" class="modal fade">
                 <div class="modal-dialog">
                   <div class="modal-content">
                     <div class="modal-header">
-                      <h4 class="modal-title">{{ .Details.CN }} Details</h4>
-                      <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                      <h4 class="modal-title">{{ cert.Details.CN }} {{ t("Details") }}</h4>
+                      <button type="button" class="close" data-dismiss="modal" aria-label="{{ t("Close") }}">
                       <span aria-hidden="true">&times;</span></button>
                     </div>
                     <div class="modal-body">
                       <!-- /.dl-header -->
                       <dl class="dl-horizontal" id="certificate-details">
-                        {{ if eq (printf "%d" $.SettingsC.FuncMode) "1" }}
+                        {% if ((SettingsC.FuncMode|string) == "1") %}
                         <!--dt class="copy-details">2FA Issuer String: </dt>
-                        <dd class="copy-details">{{ $.SettingsC.TFAIssuer }}</dd-->
-                        <dt class="copy-details"><b><h4>2FA Name: </h4></b></dt>
-                        <dd class="copy-details 2fa-name"><h4 style="color: #3c8dbc">{{ .Details.TFAName }}</h4></dd>
-                        <dt class="copy-details"><b><h5>Certificate Name:</h5></b></dt>
-                        <dd class="copy-details cert-name"><h5 style="color: #3c8dbc">{{ .Details.CN }}</h5></dd>
-                        {{else}}
-                        <dt class="copy-details"><b><h4>Name: </h4></b></dt>
-                        <dd class="copy-details cert-name"><h4 style="color: #3c8dbc">{{ .Details.CN }}</h4></dd>
-                        {{end}}
-                        <dt class="copy-details">Status: </dt>
-                        <dd class="copy-details">{{if eq .EntryType "V"}}<span class="badge bg-success" style="font-size: 110%;" >Valid</span>{{else if eq .EntryType "R"}}<span class="badge bg-danger" style="font-size: 110%;">Revoked</span>{{else}}Unknown{{end}}</dd>
-                        <dt class="copy-details">Expiration Time: </dt>
-                        <dd class="copy-details exp-time">{{ if and .IsExpiring (eq .Revocation "") (ne .Details.Name "") }}<span class="badge bg-warning" style="font-size: 110%;">{{ dateformat .ExpirationT "2006-01-02 15:04"}} <b> This Certificate will soon expire!</b></span>{{else}}<span class="badge bg-success">{{ dateformat .ExpirationT "2006-01-02 15:04"}}</span>{{end}}</dd>
-                        <dt class="copy-details">Revoke Time: </dt>
-                        <dd class="copy-details">{{if ne .Revocation ""}} <span class="badge bg-warning" style="font-size: 110%;">{{ dateformat .RevocationT "2006-01-02 15:04"}}</span> {{else}}<span id="helpBlock" class="text-muted">Not Revoked</span>{{end}}</dd>
-                        <dt class="copy-details">IP Address: </dt>
-                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ .Details.LocalIP }}</span></dd>
-                        <dt class="copy-details">Serial: </dt>
-                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ .Serial }}</span></dd>
-                        <dt class="copy-details">Registered e-mail: </dt>
-                        <dd class="copy-details reg-email"><a href="mailto:{{ .Details.Email }}">{{ .Details.Email }}</a></dd>
-                        <dt class="copy-details">Registered Country: </dt>
-                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ .Details.Country }}</span></dd>
-                        <dt class="copy-details">Registered State/Region: </dt>
-                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ .Details.State }}</span></dd>
-                        <dt class="copy-details">Registered City: </dt>
-                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ .Details.City }}</span></dd>
-                        <dt class="copy-details">Registered Organisation: </dt>
-                        <dd class="copy-details reg-org"><span id="helpBlock" class="text-muted">{{ .Details.Organisation }}</span></dd>
-                        <dt class="copy-details">Registered Unit: </dt>
-                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ .Details.OrganisationUnit }}</span></dd>
-                        {{ if eq (printf "%d" $.SettingsC.FuncMode) "1" }}
+                        <dd class="copy-details">{{ SettingsC.TFAIssuer }}</dd-->
+                        <dt class="copy-details"><b><h4>{{ t("2FA Name:") }} </h4></b></dt>
+                        <dd class="copy-details 2fa-name"><h4 style="color: #3c8dbc">{{ cert.Details.TFAName }}</h4></dd>
+                        <dt class="copy-details"><b><h5>{{ t("Certificate Name:") }}</h5></b></dt>
+                        <dd class="copy-details cert-name"><h5 style="color: #3c8dbc">{{ cert.Details.CN }}</h5></dd>
+                        {% else %}
+                        <dt class="copy-details"><b><h4>{{ t("Name:") }} </h4></b></dt>
+                        <dd class="copy-details cert-name"><h4 style="color: #3c8dbc">{{ cert.Details.CN }}</h4></dd>
+                        {% endif %}
+                        <dt class="copy-details">{{ t("Status:") }} </dt>
+                        <dd class="copy-details">{% if (cert.EntryType == "V") %}<span class="badge bg-success" style="font-size: 110%;" >{{ t("Valid") }}</span>{% elif (cert.EntryType == "R")%}<span class="badge bg-danger" style="font-size: 110%;">{{ t("Revoked") }}</span>{% else %}{{ t("Unknown") }}{% endif %}</dd>
+                        <dt class="copy-details">{{ t("Expiration Time:") }} </dt>
+                        <dd class="copy-details exp-time">{% if (cert.IsExpiring and (cert.Revocation == "") and (cert.Details.Name != "")) %}<span class="badge bg-warning" style="font-size: 110%;">{{ dateformat(cert.ExpirationT, "2006-01-02 15:04") }} <b> {{ t("This Certificate will soon expire!") }}</b></span>{% else %}<span class="badge bg-success">{{ dateformat(cert.ExpirationT, "2006-01-02 15:04") }}</span>{% endif %}</dd>
+                        <dt class="copy-details">{{ t("Revoke Time:") }} </dt>
+                        <dd class="copy-details">{% if (cert.Revocation != "") %} <span class="badge bg-warning" style="font-size: 110%;">{{ dateformat(cert.RevocationT, "2006-01-02 15:04") }}</span> {% else %}<span id="helpBlock" class="text-muted">{{ t("Not Revoked") }}</span>{% endif %}</dd>
+                        <dt class="copy-details">{{ t("IP Address:") }} </dt>
+                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ cert.Details.LocalIP }}</span></dd>
+                        <dt class="copy-details">{{ t("Serial:") }} </dt>
+                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ cert.Serial }}</span></dd>
+                        <dt class="copy-details">{{ t("Registered e-mail:") }} </dt>
+                        <dd class="copy-details reg-email"><a href="mailto:{{ cert.Details.Email }}">{{ cert.Details.Email }}</a></dd>
+                        <dt class="copy-details">{{ t("Registered Country:") }} </dt>
+                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ cert.Details.Country }}</span></dd>
+                        <dt class="copy-details">{{ t("Registered State/Region:") }} </dt>
+                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ cert.Details.State }}</span></dd>
+                        <dt class="copy-details">{{ t("Registered City:") }} </dt>
+                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ cert.Details.City }}</span></dd>
+                        <dt class="copy-details">{{ t("Registered Organisation:") }} </dt>
+                        <dd class="copy-details reg-org"><span id="helpBlock" class="text-muted">{{ cert.Details.Organisation }}</span></dd>
+                        <dt class="copy-details">{{ t("Registered Unit:") }} </dt>
+                        <dd class="copy-details"><span id="helpBlock" class="text-muted">{{ cert.Details.OrganisationUnit }}</span></dd>
+                        {% if ((SettingsC.FuncMode|string) == "1") %}
                         <!--dt class="copy-details">2FA Issuer String: </dt>
-                        <dd class="copy-details">{{ $.SettingsC.TFAIssuer }}</dd-->
-                        <dt class="copy-details">Two Factor Authorisation (2FA) QR Code:</dt>
+                        <dd class="copy-details">{{ SettingsC.TFAIssuer }}</dd-->
+                        <dt class="copy-details">{{ t("Two Factor Authorisation (2FA) QR Code:") }}</dt>
                         <dd class="copy-details">
-                          {{ if and (eq .EntryType "V") (ne .Details.Name "") }}
+                          {% if ((cert.EntryType == "V") and (cert.Details.Name != "")) %}
                             <div class="text-left qr-code">
-                              <img src="/displayimage/{{ .Details.Name }}">
+                              <img src="/displayimage/{{ cert.Details.Name }}">
                             </div>
-                          {{end}}
+                          {% endif %}
                         </dd>
-                        {{end}}
+                        {% endif %}
                       </dl>
                       <div class="modal-footer justify-content-between">
-                        <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary copy-btn copy-modal-data-btn" style="width: 135px;">Copy</button>
-                        <button type="button" class="btn btn-success send-email-with-qr-btn" style="width: 135px;">Send Email</button>
+                        <button type="button" class="btn btn-default pull-left" data-dismiss="modal">{{ t("Close") }}</button>
+                        <button type="submit" class="btn btn-primary copy-btn copy-modal-data-btn" style="width: 135px;">{{ t("Copy") }}</button>
+                        <button type="button" class="btn btn-success send-email-with-qr-btn" style="width: 135px;">{{ t("Send Email") }}</button>
                       </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-              {{ end }}
-            {{end}}
+              {% endif %}
+            {% endfor %}
             </tbody>
           </table>
         </div>
@@ -209,19 +209,19 @@
   <div class="col-md-12">
     <div class="card card-primary">
       <div class="card-header with-border">
-        <h3 class="card-title">Create New Client Certificate</h3>
+        <h3 class="card-title">{{ t("Create New Client Certificate") }}</h3>
         <div class="pull-left card-tools">
           <button type="button" class="btn btn-tool" data-card-widget="collapse">
           <i class="fa fa-minus"></i></button>
         </div>
       </div>
         <!-- /.box-header -->
-        {{template "common/alert.html" .}}
+        {% include "common/alert.html" %}
       <div class="card-body">
         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modal-default">
-          Create Certificate
+          {{ t("Create Certificate") }}
         </button>
-        <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "Name" }}</span>
+        <span class="text-muted"> {% set fvalid = field_error_message(validation, "Name") %}{% include "common/fvalid.html" %}</span>
       </div>
     </div>
   </div>
@@ -231,99 +231,99 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title">Create Certificate</h4>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <h4 class="modal-title">{{ t("Create Certificate") }}</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ t("Close") }}">
         <span aria-hidden="true">&times;</span></button>
       </div>
-      <div class="modal-body" id="FuncMode" value="{{ $.SettingsC.FuncMode }}">
+      <div class="modal-body" id="FuncMode" value="{{ SettingsC.FuncMode }}">
         <!-- /.box-header -->
         <!-- form start -->
-       {{template "common/alert.html" .}}
-        <form role="form" action="{{urlfor "CertificatesController.Post"}}" method="post">
+       {% include "common/alert.html" %}
+        <form role="form" action="/certificates" method="post">
           <div class="box-body">
-            <div class="form-group has-success {{if field_error_exist .validation "Name" }}has-error{{end}}">
-              <label class="control-label" for="name" title="Name should not have spaces."><i class="fa fa-bell-o"></i>Name</label>
-              <input type="text" class="form-control is-warning" pattern="^[^\s]+$" placeholder="Certificate Name" id="Name" name="Name">
-              <span class="text-muted" title="Name should not have spaces.">Common name of the certificate.<span>
+            <div class="form-group has-success {% if field_error_exist(validation, "Name") %}has-error{% endif %}">
+              <label class="control-label" for="name" title="{{ t("Name should not have spaces.") }}"><i class="fa fa-bell-o"></i>{{ t("Name") }}</label>
+              <input type="text" class="form-control is-warning" pattern="^[^\s]+$" placeholder="{{ t("Certificate Name") }}" id="Name" name="Name">
+              <span class="text-muted" title="{{ t("Name should not have spaces.") }}">{{ t("Common name of the certificate.") }}<span>
             </div>
 
-            {{ if eq (printf "%d" $.SettingsC.FuncMode) "1" }}
-            <div class="form-group has-success {{if field_error_exist .validation "TFAName" }}has-error{{end}}">
-              <label class="control-label" for="tfaname" title="2FAName should not have spaces."><i class="fa fa-bell-o"></i>2FA Name</label>
-              <input type="text" class="form-control is-warning" pattern="^[^\s]+$" placeholder="alice@wonderland.ua" id="TFAName" name="TFAName">
-              <span class="text-muted" title="Name should not have spaces.">Unique 2FA name of the certificate.<span>
+            {% if ((SettingsC.FuncMode|string) == "1") %}
+            <div class="form-group has-success {% if field_error_exist(validation, "TFAName") %}has-error{% endif %}">
+              <label class="control-label" for="tfaname" title="{{ t("2FAName should not have spaces.") }}"><i class="fa fa-bell-o"></i>{{ t("2FA Name") }}</label>
+              <input type="text" class="form-control is-warning" pattern="^[^\s]+$" placeholder="{{ t("alice@wonderland.ua") }}" id="TFAName" name="TFAName">
+              <span class="text-muted" title="{{ t("Name should not have spaces.") }}">{{ t("Unique 2FA name of the certificate.") }}<span>
             </div>
 
             <div class="form-group" id="tfa-issuer">
-              <label class="control-label" for="tfaissuer" title="TFAIssuer should have URL format."></i>2FA Issuer String</label>
-              <input type="text" class="form-control" placeholder="MFA%20OpenVPN-UI" id="tfaissuer" name="TFAIssuer" value="{{ $.SettingsC.TFAIssuer }}">
-              <span class="text-muted" title="Name should not have spaces.">2FA Issuer for the QR Code sting.<span>
+              <label class="control-label" for="tfaissuer" title="{{ t("TFAIssuer should have URL format.") }}"></i>{{ t("2FA Issuer String") }}</label>
+              <input type="text" class="form-control" placeholder="{{ t("MFA%20OpenVPN-UI") }}" id="tfaissuer" name="TFAIssuer" value="{{ SettingsC.TFAIssuer }}">
+              <span class="text-muted" title="{{ t("Name should not have spaces.") }}">{{ t("2FA Issuer for the QR Code sting.") }}<span>
             </div>
-            {{end}}
-    
+            {% endif %}
+
             <div class="form-group">
-              <label for="name">Passphrase (Optional)</label>
-              <input type="password" class="form-control" placeholder="Enter Password" id="password-input" id="passphrase" name="passphrase">
-              <a href="#" class="password-control" title="Show or Hide Password"></a>
-              <span class="text-muted">Passphrase is used for privte key protection.</span>
-            </div>
-    
-            <div class="form-group">
-              <label for="name" title="IPv4 without subnet">Client Static IP (Optional)</label>
-              <input type="text" class="form-control" placeholder="Enter Static IP" pattern="^(\d{1,3}\.){3}\d{1,3}$" id="staticip" name="staticip">
-              <span class="text-muted">Client Static IP used as a local Client IP for subnet split.</span>
+              <label for="name">{{ t("Passphrase (Optional)") }}</label>
+              <input type="password" class="form-control" placeholder="{{ t("Enter Password") }}" id="password-input" id="passphrase" name="passphrase">
+              <a href="#" class="password-control" title="{{ t("Show or Hide Password") }}"></a>
+              <span class="text-muted">{{ t("Passphrase is used for privte key protection.") }}</span>
             </div>
 
             <div class="form-group">
-              <label for="name" title="EASYRSA_REQ_EMAIL">Client Email</label>
-              <input type="email" class="form-control" placeholder="Client Email" id="EasyRSAReqEmail" name="EasyRSAReqEmail" value="{{ .EasyRSA.EasyRSAReqEmail }}">
-              <span class="text-muted">The New Client e-mail address.</span>
+              <label for="name" title="{{ t("IPv4 without subnet") }}">{{ t("Client Static IP (Optional)") }}</label>
+              <input type="text" class="form-control" placeholder="{{ t("Enter Static IP") }}" pattern="^(\d{1,3}\.){3}\d{1,3}$" id="staticip" name="staticip">
+              <span class="text-muted">{{ t("Client Static IP used as a local Client IP for subnet split.") }}</span>
             </div>
 
             <div class="form-group">
-              <label for="name" title="EASYRSA_REQ_COUNTRY">Expired Days</label>
-              <input type="number" min="1" class="form-control" placeholder="825" pattern="^\d{1,6}$" id="EasyRSACertExpire" name="EasyRSACertExpire" value="{{ .EasyRSA.EasyRSACertExpire }}">
-              <span class="text-muted">Number of days until Client certificate expire. The recommended value is 825.</span>
+              <label for="name" title="{{ t("EASYRSA_REQ_EMAIL") }}">{{ t("Client Email") }}</label>
+              <input type="email" class="form-control" placeholder="{{ t("Client Email") }}" id="EasyRSAReqEmail" name="EasyRSAReqEmail" value="{{ EasyRSA.EasyRSAReqEmail }}">
+              <span class="text-muted">{{ t("The New Client e-mail address.") }}</span>
             </div>
 
             <div class="form-group">
-              <label for="name" title="Cert days to expire">Client Country Name</label>
-              <input type="text" class="form-control" placeholder="UA" pattern="^[A-Za-z]{2}$" id="EasyRSAReqCountry" name="EasyRSAReqCountry" value="{{ .EasyRSA.EasyRSAReqCountry }}">
-              <span class="text-muted">The two-letter DN Organisational field for Country Code (e.g. UA).</span>
+              <label for="name" title="{{ t("EASYRSA_REQ_COUNTRY") }}">{{ t("Expired Days") }}</label>
+              <input type="number" min="1" class="form-control" placeholder="825" pattern="^\d{1,6}$" id="EasyRSACertExpire" name="EasyRSACertExpire" value="{{ EasyRSA.EasyRSACertExpire }}">
+              <span class="text-muted">{{ t("Number of days until Client certificate expire. The recommended value is 825.") }}</span>
             </div>
 
             <div class="form-group">
-              <label for="name" title="EASYRSA_REQ_PROVINCE">Client State or Region Name</label>
-              <input type="text" class="form-control" placeholder="KY" pattern="^[A-Za-z]{2}$" id="EasyRSAReqProvince" name="EasyRSAReqProvince" value="{{ .EasyRSA.EasyRSAReqProvince }}">
-              <span class="text-muted">The two-letter DN Organisational field for province code (e.g. KY for "Kyiv region").</span>
+              <label for="name" title="{{ t("Cert days to expire") }}">{{ t("Client Country Name") }}</label>
+              <input type="text" class="form-control" placeholder="{{ t("UA") }}" pattern="^[A-Za-z]{2}$" id="EasyRSAReqCountry" name="EasyRSAReqCountry" value="{{ EasyRSA.EasyRSAReqCountry }}">
+              <span class="text-muted">{{ t("The two-letter DN Organisational field for Country Code (e.g. UA).") }}</span>
             </div>
 
             <div class="form-group">
-              <label for="name" title="EASYRSA_REQ_CITY">Client City Name</label>
-              <input type="text" class="form-control" placeholder="Kyiv" id="EasyRSAReqCity" name="EasyRSAReqCity" value="{{ .EasyRSA.EasyRSAReqCity }}">
-              <span class="text-muted">The city of DN Organisation.</span>
+              <label for="name" title="{{ t("EASYRSA_REQ_PROVINCE") }}">{{ t("Client State or Region Name") }}</label>
+              <input type="text" class="form-control" placeholder="{{ t("KY") }}" pattern="^[A-Za-z]{2}$" id="EasyRSAReqProvince" name="EasyRSAReqProvince" value="{{ EasyRSA.EasyRSAReqProvince }}">
+              <span class="text-muted">{{ t("The two-letter DN Organisational field for province code (e.g. KY for \"Kyiv region\").") }}</span>
             </div>
 
             <div class="form-group">
-              <label for="name" title="EASYRSA_REQ_ORG">Client Organisation</label>
-              <input type="text" class="form-control" placeholder="SweetHome" id="EasyRSAReqOrg" name="EasyRSAReqOrg" value="{{ .EasyRSA.EasyRSAReqOrg }}">
-              <span class="text-muted">The Client name of DN Organisation.</span>
+              <label for="name" title="{{ t("EASYRSA_REQ_CITY") }}">{{ t("Client City Name") }}</label>
+              <input type="text" class="form-control" placeholder="{{ t("Kyiv") }}" id="EasyRSAReqCity" name="EasyRSAReqCity" value="{{ EasyRSA.EasyRSAReqCity }}">
+              <span class="text-muted">{{ t("The city of DN Organisation.") }}</span>
             </div>
 
             <div class="form-group">
-              <label for="name" title="EASYRSA_REQ_OU">Client Organisation Unit Name</label>
-              <input type="text" class="form-control" placeholder="GarageVPN" id="EasyRSAReqOu" name="EasyRSAReqOu" value="{{ .EasyRSA.EasyRSAReqOu }}">
-              <span class="text-muted">The Client Organisational Unit of DN Organisation.</span>
+              <label for="name" title="{{ t("EASYRSA_REQ_ORG") }}">{{ t("Client Organisation") }}</label>
+              <input type="text" class="form-control" placeholder="{{ t("SweetHome") }}" id="EasyRSAReqOrg" name="EasyRSAReqOrg" value="{{ EasyRSA.EasyRSAReqOrg }}">
+              <span class="text-muted">{{ t("The Client name of DN Organisation.") }}</span>
+            </div>
+
+            <div class="form-group">
+              <label for="name" title="{{ t("EASYRSA_REQ_OU") }}">{{ t("Client Organisation Unit Name") }}</label>
+              <input type="text" class="form-control" placeholder="{{ t("GarageVPN") }}" id="EasyRSAReqOu" name="EasyRSAReqOu" value="{{ EasyRSA.EasyRSAReqOu }}">
+              <span class="text-muted">{{ t("The Client Organisational Unit of DN Organisation.") }}</span>
             </div>
 
 
-            <span class="text-muted"> {{template "common/fvalid.html" field_error_message .validation "Name" }}</span>
+            <span class="text-muted"> {% set fvalid = field_error_message(validation, "Name") %}{% include "common/fvalid.html" %}</span>
           </div>
           <!-- /.box-body -->
 
           <div class="modal-footer justify-content-between">
-            <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-primary">Create</button>
+            <button type="button" class="btn btn-default pull-left" data-dismiss="modal">{{ t("Close") }}</button>
+            <button type="submit" class="btn btn-primary">{{ t("Create") }}</button>
           </div>
 
         </form>
@@ -334,7 +334,7 @@
 
 <div class="card card-default">
   <div class="card-header with-border">
-    <h3 class="card-title">OpenVPN Server Control</h3>
+    <h3 class="card-title">{{ t("OpenVPN Server Control") }}</h3>
     <div class="pull-left card-tools">
       <button type="button" class="btn btn-tool" data-card-widget="collapse">
       <i class="fa fa-minus"></i></button>
@@ -342,17 +342,16 @@
   </div>
   <!-- /.box-header -->
   <div class="card-body">
-    <span id="helpBlock" class="text-muted">If you are revoking Certificate, don't forget to restart OpenVPN Server to disconnect all active client sessions and make revocation to take the effect.<br/></span><br>
-    <a href="javascript:$.MyAPP.Restart('SIGUSR1')"  class="btn btn-warning btn-primary" style="width: 145px;" title="Conditional Restart (SIGUSR1)">Restart Server</a>
-    &nbsp; OpenVPN Server Conditional Restart to reinitiate all active client sessions. <br><br>
-    <a href="{{urlfor "CertificatesController.Restart"}}" class="btn btn-danger btn-primary" style="width: 145px;" title="Restart OpenVPN container">Restart Container</a> 
-    &nbsp; OpenVPN Container Restart to re-apply Firewall rules and restart OpenVPN Server. Will take more time than regular Restart. 
+    <span id="helpBlock" class="text-muted">{{ t("If you are revoking Certificate, don't forget to restart OpenVPN Server to disconnect all active client sessions and make revocation to take the effect.") }}<br/></span><br>
+    <a href="javascript:$.MyAPP.Restart('SIGUSR1')"  class="btn btn-warning btn-primary" style="width: 145px;" title="{{ t("Conditional Restart (SIGUSR1)") }}">{{ t("Restart Server") }}</a>
+    {{ t("OpenVPN Server Conditional Restart to reinitiate all active client sessions.") }} <br><br>
+    <a href="/certificates/restart" class="btn btn-danger btn-primary" style="width: 145px;" title="{{ t("Restart OpenVPN container") }}">{{ t("Restart Container") }}</a>
+    {{ t("OpenVPN Container Restart to re-apply Firewall rules and restart OpenVPN Server. Will take more time than regular Restart.") }}
   </div>
   <!-- /.box-footer -->
 </div>
-{{end}}
-
 <script>
+  window.addEventListener('DOMContentLoaded', function () {
 // Attach a click event handler to the "Send Email" button
 $('.send-email-with-qr-btn').on('click', function () {
   var $modal = $(this).closest('.modal');
@@ -375,16 +374,16 @@ $('.send-email-with-qr-btn').on('click', function () {
   var organisation = $modal.find('.reg-org').text().trim();
 
   // Prepare the email subject
-  var emailSubject = 'Certificate Information for ' + certName;
+  var emailSubject = window.uiT('certs.email_subject', { name: certName });
 
   // Prepare the email body using the template
-  var emailBody = `Dear ${certName},\n\n`
-    + `Below is your new VPN certificate details.\n\n`
-    + `Name: ${certName}\n`
-    + `Two Factor Authentication (2FA) name(if applicable): ${tfaName}\n`
-    + `The Certificate is registered on e-mail ${emailAddress} and will be valid until ${expirationDate}.\n\n`
-    + `Please take care.\n\n`
-    + `Sincerely yours, ${organisation} engineering team.`;
+  var emailBody = window.uiT('certs.email_greeting', { name: certName }) + '\n\n'
+    + window.uiT('certs.email_intro') + '\n\n'
+    + window.uiT('certs.email_name') + ': ' + certName + '\n'
+    + window.uiT('certs.email_tfa') + ': ' + tfaName + '\n'
+    + window.uiT('certs.email_registered', { email: emailAddress, expiration: expirationDate }) + '\n\n'
+    + window.uiT('certs.email_closing') + '\n\n'
+    + window.uiT('certs.email_signature', { org: organisation });
 
   // Encode the email body as a URI component
   var encodedEmailBody = encodeURIComponent(emailBody);
@@ -397,5 +396,6 @@ $('.send-email-with-qr-btn').on('click', function () {
   // Open the default email client with the mailto link
   window.location.href = mailtoLink;
 });
+  });
   </script>
-  
+{% endblock %}

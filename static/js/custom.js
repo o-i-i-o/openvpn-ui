@@ -1,3 +1,15 @@
+// Localization helper shared by inline page scripts.
+window.uiT = function (key, params) {
+  var strings = window.UI_I18N || {};
+  var text = Object.prototype.hasOwnProperty.call(strings, key) ? strings[key] : key;
+  if (params) {
+    Object.keys(params).forEach(function (name) {
+      text = text.replace(new RegExp('%\\{' + name + '\\}', 'g'), params[name]);
+    });
+  }
+  return text;
+};
+
 $.MyAPP = {};
 
 $.MyAPP.Disconnect = function (cname){
@@ -5,7 +17,8 @@ $.MyAPP.Disconnect = function (cname){
   $.ajax({
     type: "DELETE",
     dataType: "json",
-    url: "api/v1/session",
+    url: "/api/v1/session",
+    contentType: "application/json",
     data: JSON.stringify({ "cname": cname }),
     success: function(data) {
       location.reload();
@@ -24,6 +37,7 @@ $.MyAPP.Restart = function (sname){
     type: "DELETE",
     dataType: "json",
     url: "/signal",
+    contentType: "application/json",
     data: JSON.stringify({ "sname": sname }),
     success: function(data) {
       location.reload();
@@ -65,7 +79,7 @@ function createEditor(name, size, theme, mode, readonly) {
   // find the textarea
   var textarea = document.querySelector("form textarea[name=" + name + "]");
 
-  // create ace editor 
+  // create ace editor
   var editor = ace.edit()
   editor.container.style.height = size
 

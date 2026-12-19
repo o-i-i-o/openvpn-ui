@@ -1,0 +1,553 @@
+'"org" - full DN format: "Country/Province/City/Org/Org.Unit/email/commonName". "cn_only" - Use just a commonName value.': '"org" - full DN format: "Country/Province/City/Org/Org.Unit/email/commonName". "cn_only" - Use just a commonName value.'
+'#Custom Option One': '#Custom Option One'
+'#Custom Option Three': '#Custom Option Three'
+'#Custom Option Two': '#Custom Option Two'
+'''s profile': '''s profile'
+(Non Windows Only): (Non Windows Only)
+(current): (current)
+. Nothing is freezed, be patient.: . Nothing is freezed, be patient.
+. Under the MIT: . Under the MIT
+.easy-rsa/pki/vars: .easy-rsa/pki/vars
+/config/client.conf: /config/client.conf
+/etc/openvpn: /etc/openvpn
+/etc/openvpn/staticclients: /etc/openvpn/staticclients
+/server.conf: /server.conf
+/usr/share/easy-rsa: /usr/share/easy-rsa
+/var/log/openvpn/openvpn-status.log: /var/log/openvpn/openvpn-status.log
+/var/log/openvpn/openvpn.log: /var/log/openvpn/openvpn.log
+1. Save the new EasyRSA vars on this page.: 1. Save the new EasyRSA vars on this page.
+'15m:': '15m:'
+'1m:': '1m:'
+2. Navigate to "Configuration > Maintenance".: 2. Navigate to "Configuration > Maintenance".
+20% Complete: 20% Complete
+2FA Authorisation is: 2FA Authorisation is
+2FA Issuer String: 2FA Issuer String
+2FA Issuer for the QR Code sting.: 2FA Issuer for the QR Code sting.
+2FA Issuer string for Clients QR Code: 2FA Issuer string for Clients QR Code
+2FA Name: 2FA Name
+'2FA Name:': '2FA Name:'
+2FA configuration: 2FA configuration
+2FAName should not have spaces.: 2FAName should not have spaces.
+3. Click the "DELETE ALL" button, followed by the "INITIALIZE ALL" button.: 3. Click the "DELETE ALL" button, followed by the "INITIALIZE ALL" button.
+5 mins: 5 mins
+5 new members joined today: 5 new members joined today
+'5m:': '5m:'
+AES-256-CBC: AES-256-CBC
+AES-256-GCM:AES-192-GCM:AES-128-GCM: AES-256-GCM:AES-192-GCM:AES-128-GCM
+Action: Action
+Actions: Actions
+Additional explanations for all the options listed below can be found on the officiall: Additional explanations for all the options listed below can be found on the officiall
+Admin: Admin
+All options are in the same order as will be saved into the server.conf file.: All options are in the same order as will be saved into the server.conf file.
+'Architecture:': 'Architecture:'
+Auth: Auth
+Auth-nocache: Auth-nocache
+Auth-user-pass-verify: Auth-user-pass-verify
+AuthUserPass: AuthUserPass
+Authentication Mode: Authentication Mode
+Be cautious, expertise level is essential!: Be cautious, expertise level is essential!
+Best practice is update Server configuration with Configuration template.: Best practice is update Server configuration with Configuration template.
+Build CA: Build CA
+Build CA by running "easyrsa build-ca nopass".: Build CA by running "easyrsa build-ca nopass".
+Build Server: Build Server
+Burn: Burn
+CA: CA
+'CPU count:': 'CPU count:'
+Cert: Cert
+Cert days to expire: Cert days to expire
+Certificate Name: Certificate Name
+'Certificate Name:': 'Certificate Name:'
+Certificate Revocation List file.: Certificate Revocation List file.
+Certificates: Certificates
+Cipher: Cipher
+Classic Authentication (Certificate and optional password): Classic Authentication (Certificate and optional password)
+Client Certificates: Client Certificates
+Client City Name: Client City Name
+Client Country Name: Client Country Name
+Client Email: Client Email
+Client Organisation: Client Organisation
+Client Organisation Unit Name: Client Organisation Unit Name
+Client Settings: Client Settings
+Client State or Region Name: Client State or Region Name
+Client Static IP (Optional): Client Static IP (Optional)
+Client Static IP used as a local Client IP for subnet split.: Client Static IP used as a local Client IP for subnet split.
+Client configuration template for .opvn file: Client configuration template for .opvn file
+Client logs verbose level: Client logs verbose level
+Client-Config-Dir: Client-Config-Dir
+'Clients:': 'Clients:'
+Close: Close
+'Comment out this line if you don''t need it: "#auth-nocache"': 'Comment out this line if you don''t need it: "#auth-nocache"'
+'Comment out this line if you don''t need it: "#persist-key"': 'Comment out this line if you don''t need it: "#persist-key"'
+'Comment out this line if you don''t need it: "#persist-tun"': 'Comment out this line if you don''t need it: "#persist-tun"'
+'Comment out this line if you don''t need it: "#redirect-gateway def1"': 'Comment out this line if you don''t need it: "#redirect-gateway def1"'
+'Comment out this line if you don''t need it: "#remote-cert-tls server"': 'Comment out this line if you don''t need it: "#remote-cert-tls server"'
+'Comment out this line if you don''t need it: "#resolv-retry infinite"': 'Comment out this line if you don''t need it: "#resolv-retry infinite"'
+'Comment out this line if you don''t need it: "#tls-client"': 'Comment out this line if you don''t need it: "#tls-client"'
+Common Name: Common Name
+Common name of the certificate.: Common name of the certificate.
+Conditional: Conditional
+Conditional Restart (SIGUSR1): Conditional Restart (SIGUSR1)
+Config viewer: Config viewer
+Configuration: Configuration
+Configuration Template: Configuration Template
+Connected Clients and All traffic: Connected Clients and All traffic
+Connected Since: Connected Since
+Connected clients: Connected clients
+Connection Address: Connection Address
+Connection Port: Connection Port
+Copy: Copy
+Copy EasyRSA VARs: Copy EasyRSA VARs
+Copy EasyRSA vars from "./openvpn/config/easy-rsa.vars to ./easy-rsa/pki/vars".: Copy EasyRSA vars from "./openvpn/config/easy-rsa.vars to ./easy-rsa/pki/vars".
+Copy to clipboard: Copy to clipboard
+Create: Create
+Create Certificate: Create Certificate
+Create New Client Certificate: Create New Client Certificate
+Create Profile: Create Profile
+Create new profile: Create new profile
+Created: Created
+Created on: Created on
+Creating new Profiles: Creating new Profiles
+Crl-verify: Crl-verify
+Custom Client Template Option One: Custom Client Template Option One
+Custom Client Template Option Three: Custom Client Template Option Three
+Custom Client Template Option Two: Custom Client Template Option Two
+Custom Option One: Custom Option One
+Custom Option Three: Custom Option Three
+Custom Option Two: Custom Option Two
+'Custom Option for Client template. Literally anything. Full format option (to disable - comment with #)': 'Custom Option for Client template. Literally anything. Full format option (to disable - comment with #)'
+'Custom Option for Server.conf. Literally anything. Full format option (to disable - comment with #)': 'Custom Option for Server.conf. Literally anything. Full format option (to disable - comment with #)'
+DANGER ZONE!: DANGER ZONE!
+DELETE ALL: DELETE ALL
+DNS Server 1 configuration for connected Clients. For 'push "dhcp-option DNS [IP of DNS Server]"' configuration.: DNS Server 1 configuration for connected Clients. For 'push "dhcp-option DNS [IP of DNS Server]"' configuration.
+DNS Server 2 configuration for connected Clients. For 'push "dhcp-option DNS [IP of DNS Server]"' configuration.: DNS Server 2 configuration for connected Clients. For 'push "dhcp-option DNS [IP of DNS Server]"' configuration.
+Database will be re-created during next OpenVPN UI container start.: Database will be re-created during next OpenVPN UI container start.
+Delete: Delete
+Delete "*.ovpn" files from the "/etc/openvpn/clients" directory.: Delete "*.ovpn" files from the "/etc/openvpn/clients" directory.
+Delete .ovpn: Delete .ovpn
+Delete PKI: Delete PKI
+Delete PKI, all OpenVPN Server keys, and Client certificates.: Delete PKI, all OpenVPN Server keys, and Client certificates.
+Delete Static: Delete Static
+Delete all static IP reservations from the "/etc/openvpn/staticclients" directory.: Delete all static IP reservations from the "/etc/openvpn/staticclients" directory.
+Design some buttons: Design some buttons
+Details: Details
+Dev: Dev
+Dh: Dh
+Diffie Hellman file.: Diffie Hellman file.
+? Directory, which the OpenVPN server will scan on every incoming connection, searching for a client-specific configuration file.
+: Directory, which the OpenVPN server will scan on every incoming connection, searching for a client-specific configuration file.
+Disconnect: Disconnect
+Don't forget to change server configuration side.: Don't forget to change server configuration side.
+Drop DB: Drop DB
+Drop the OpenVPN-UI Database.: Drop the OpenVPN-UI Database.
+EASYRSA_CA_EXPIRE: EASYRSA_CA_EXPIRE
+EASYRSA_CERT_EXPIRE: EASYRSA_CERT_EXPIRE
+EASYRSA_CERT_RENEW: EASYRSA_CERT_RENEW
+EASYRSA_CRL_DAYS: EASYRSA_CRL_DAYS
+EASYRSA_DN: EASYRSA_DN
+EASYRSA_KEY_SIZE: EASYRSA_KEY_SIZE
+EASYRSA_REQ_CITY: EASYRSA_REQ_CITY
+EASYRSA_REQ_CN: EASYRSA_REQ_CN
+EASYRSA_REQ_COUNTRY: EASYRSA_REQ_COUNTRY
+EASYRSA_REQ_EMAIL: EASYRSA_REQ_EMAIL
+EASYRSA_REQ_ORG: EASYRSA_REQ_ORG
+EASYRSA_REQ_OU: EASYRSA_REQ_OU
+EASYRSA_REQ_PROVINCE: EASYRSA_REQ_PROVINCE
+EasyRSA ConfigPath: EasyRSA ConfigPath
+EasyRSA Quick Guide: EasyRSA Quick Guide
+EasyRSA VARs: EasyRSA VARs
+EasyRSA Variables: EasyRSA Variables
+EasyRSA configuration path.: EasyRSA configuration path.
+EasyRSA detailed Guide: EasyRSA detailed Guide
+EasyRSA vars: EasyRSA vars
+EasyRSA vars reference with description for every parameter can be found: EasyRSA vars reference with description for every parameter can be found
+Edit config: Edit config
+Edit own Profile: Edit own Profile
+Editing: Editing
+Email: Email
+Email address: Email address
+Enabled: Enabled
+Encrypt data channel packets with this cipher algorithm.: Encrypt data channel packets with this cipher algorithm.
+Enter Password: Enter Password
+Enter Static IP: Enter Static IP
+Enter email: Enter email
+Enter external server port: Enter external server port
+Enter external server protocol: Enter external server protocol
+Enter login: Enter login
+Enter name: Enter name
+Enter new user password: Enter new user password
+Enter password: Enter password
+Enter server address: Enter server address
+Enter user password: Enter user password
+'Error:': 'Error:'
+Expiration: Expiration
+'Expiration Time:': 'Expiration Time:'
+Expired Days: Expired Days
+Fix your configuration: Fix your configuration
+From 0 to 4, where 0 is no logs, 4 - maximum verbose level.: From 0 to 4, where 0 is no logs, 4 - maximum verbose level.
+Full: Full
+GarageVPN: GarageVPN
+Generate CRL: Generate CRL
+Generate DH: Generate DH
+Generate Diffie-Hellman key: Generate Diffie-Hellman key
+Generate TA: Generate TA
+Generate TA key for openvpn: Generate TA key for openvpn
+Generate a new Certificate Revocation List (CRL) by running "easyrsa gen-crl".: Generate a new Certificate Revocation List (CRL) by running "easyrsa gen-crl".
+Generate a new Diffie-Hellman key by running "easyrsa gen-dh". This may take: Generate a new Diffie-Hellman key by running "easyrsa gen-dh". This may take
+Generate a new Server Certificate, Key, and Encryption Files by running "easyrsa gen-req&sign-req server nopas".: Generate a new Server Certificate, Key, and Encryption Files by running "easyrsa gen-req&sign-req server nopas".
+Generate a new openvpn TA key by running "openvpn --genkey --secret ta.key".: Generate a new openvpn TA key by running "openvpn --genkey --secret ta.key".
+Group: Group
+Group OpenVPN Server will use (non-Windows only).: Group OpenVPN Server will use (non-Windows only).
+Home: Home
+How long your server is running: How long your server is running
+How to Sign In: How to Sign In
+Howto: Howto
+INITIALIZE ALL: INITIALIZE ALL
+'IP Address:': 'IP Address:'
+IPv4 without subnet: IPv4 without subnet
+Id: Id
+? If you are revoking Certificate, don't forget to restart OpenVPN Server to disconnect all active client sessions and make revocation to take the effect.
+: If you are revoking Certificate, don't forget to restart OpenVPN Server to disconnect all active client sessions and make revocation to take the effect.
+? 'If you''ve already completed the automatic setup without modifying the EasyRSA vars and now wish to make changes, follow these steps:'
+: 'If you''ve already completed the automatic setup without modifying the EasyRSA vars and now wish to make changes, follow these steps:'
+Ifconfig-Pool-Persist: Ifconfig-Pool-Persist
+? In Server mode supplys a Trusted VPN subnet for OpenVPN clients to draw "VLAN1" addresses from. You can ser server-bridge configuration here for tap mode.
+: In Server mode supplys a Trusted VPN subnet for OpenVPN clients to draw "VLAN1" addresses from. You can ser server-bridge configuration here for tap mode.
+'In:': 'In:'
+Info: Info
+Initialization Actions: Initialization Actions
+Initialize PKI: Initialize PKI
+Initialize PKI by running "easyrsa init-pki".: Initialize PKI by running "easyrsa init-pki".
+KB Received: KB Received
+KB Sent: KB Sent
+KY: KY
+Keepalive: Keepalive
+Key: Key
+'Key for TLS authentication and session encryption. Full format option (to disable - comment with #).': 'Key for TLS authentication and session encryption. Full format option (to disable - comment with #).'
+Kyiv: Kyiv
+Last 300 lines of openvpn.log: Last 300 lines of openvpn.log
+Last Login: Last Login
+Last one, five and ten minutes: Last one, five and ten minutes
+License: License
+Load Average: Load Average
+Login: Login
+Logs: Logs
+MB: MB
+MB -: MB -
+MFA%20OpenVPN-UI: MFA%20OpenVPN-UI
+Maintains a record of client: Maintains a record of client
+Maintenance: Maintenance
+Management interface address: Management interface address
+Management interface protocol: Management interface protocol
+Managing Profiles: Managing Profiles
+Manual configuration will not push new changes into OpenVPN UI templates DB.: Manual configuration will not push new changes into OpenVPN UI templates DB.
+MaxClients: MaxClients
+Memory: Memory
+Memory usage: Memory usage
+More info: More info
+Name: Name
+Name should not have spaces.: Name should not have spaces.
+'Name:': 'Name:'
+Ncp-Ciphers: Ncp-Ciphers
+New Password: New Password
+New format in this version: New format in this version
+? Not Admins can maintain Certificates, view Logs and Connections. Server configuration and User management is not accessible.
+: Not Admins can maintain Certificates, view Logs and Connections. Server configuration and User management is not accessible.
+Not Revoked: Not Revoked
+Not used: Not used
+Note: Note
+Number of days until Client certificate expire. The recommended value is 825.: Number of days until Client certificate expire. The recommended value is 825.
+? Number of days until the CRL expires. The recommended value is 180. To apply new value - press "Generate CRL" under the "Maintenance".
+: Number of days until the CRL expires. The recommended value is 180. To apply new value - press "Generate CRL" under the "Maintenance".
+Number of days until the root CA key expires. The recommended value is 3650.: Number of days until the root CA key expires. The recommended value is 3650.
+OS uptime: OS uptime
+OVPNserver: OVPNserver
+OpenVPN: OpenVPN
+OpenVPN - Logs: OpenVPN - Logs
+OpenVPN - Settings: OpenVPN - Settings
+OpenVPN Client: OpenVPN Client
+OpenVPN ConfigPath: OpenVPN ConfigPath
+OpenVPN Container Restart to re-apply Firewall rules and restart OpenVPN Server. Will take more time than regular Restart.: OpenVPN Container Restart to re-apply Firewall rules and restart OpenVPN Server. Will take more time than regular Restart.
+OpenVPN Server: OpenVPN Server
+OpenVPN Server Conditional Restart to reinitiate all active client sessions.: OpenVPN Server Conditional Restart to reinitiate all active client sessions.
+OpenVPN Server Conditional Restart will apply new configuration and re-initiate all active clients sessions.: OpenVPN Server Conditional Restart will apply new configuration and re-initiate all active clients sessions.
+OpenVPN Server Control: OpenVPN Server Control
+OpenVPN Server Logfile: OpenVPN Server Logfile
+OpenVPN Server Logging verbose level: OpenVPN Server Logging verbose level
+OpenVPN Server Status Log file: OpenVPN Server Status Log file
+OpenVPN Server Status Logging version: OpenVPN Server Status Logging version
+OpenVPN Server log: OpenVPN Server log
+OpenVPN Server restart will apply new configuration and re-initiate all active clients sessions.: OpenVPN Server restart will apply new configuration and re-initiate all active clients sessions.
+OpenVPN Topology.: OpenVPN Topology.
+OpenVPN UI: OpenVPN UI
+OpenVPN UI Logo: OpenVPN UI Logo
+OpenVPN UI settings: OpenVPN UI settings
+OpenVPN UI | Log in: OpenVPN UI | Log in
+OpenVPN configuration path.: OpenVPN configuration path.
+OpenVPN container restart to re-apply Firewall rules and reload OpenVPN Server. Takes more time than Conditional Restart.: OpenVPN container restart to re-apply Firewall rules and reload OpenVPN Server. Takes more time than Conditional Restart.
+OpenVPN management interface address.: OpenVPN management interface address.
+OpenVPN management interface protocol.: OpenVPN management interface protocol.
+'OpenVPN version:': 'OpenVPN version:'
+OpenVPN-UI Container: OpenVPN-UI Container
+'Operating system:': 'Operating system:'
+'Out:': 'Out:'
+Passphrase (Optional): Passphrase (Optional)
+Passphrase is used for privte key protection.: Passphrase is used for privte key protection.
+Password: Password
+Persist-key: Persist-key
+Persist-tun: Persist-tun
+Please note: Please note
+Port: Port
+Profile Configuration: Profile Configuration
+Profiles management: Profiles management
+Proto: Proto
+Push DHCP (DNS Server 1): Push DHCP (DNS Server 1)
+Push DHCP (DNS Server 2): Push DHCP (DNS Server 2)
+Push Redirect-gateway: Push Redirect-gateway
+Push Route (Your Home subnet): Push Route (Your Home subnet)
+Real Address: Real Address
+Redirect Gateway: Redirect Gateway
+'Registered City:': 'Registered City:'
+'Registered Country:': 'Registered Country:'
+'Registered Organisation:': 'Registered Organisation:'
+'Registered State/Region:': 'Registered State/Region:'
+'Registered Unit:': 'Registered Unit:'
+'Registered e-mail:': 'Registered e-mail:'
+Remote-Cert-TLS: Remote-Cert-TLS
+Remote-cert-tls: Remote-cert-tls
+Remove Actions: Remove Actions
+Remove All: Remove All
+Remove All *.ovpn files: Remove All *.ovpn files
+Remove OpenVPN-UI Database: Remove OpenVPN-UI Database
+Remove PKI: Remove PKI
+Renew: Renew
+Repeat new user password: Repeat new user password
+Repeat password: Repeat password
+Repeat user password: Repeat user password
+Resolv-retry: Resolv-retry
+Restart: Restart
+Restart Actions: Restart Actions
+Restart Container: Restart Container
+Restart OpenVPN container: Restart OpenVPN container
+Restart OpenVPN-UI after.: Restart OpenVPN-UI after.
+Restart OpenVPN-UI container: Restart OpenVPN-UI container
+Restart Server: Restart Server
+Restart UI: Restart UI
+Restart. Current Web session will be disconnected.: Restart. Current Web session will be disconnected.
+Revocation: Revocation
+Revoke: Revoke
+'Revoke Time:': 'Revoke Time:'
+Revoked: Revoked
+Route (Guest VPN subnet): Route (Guest VPN subnet)
+SHA512: SHA512
+Save: Save
+Save Config: Save Config
+Save Profile: Save Profile
+Save Vars: Save Vars
+Script-security: Script-security
+? 'Security option for clients, to ensure that the host they connect to is a designated server. Full format option (to disable - comment with #).'
+: 'Security option for clients, to ensure that the host they connect to is a designated server. Full format option (to disable - comment with #).'
+See All Messages: See All Messages
+Send Email: Send Email
+'Serial:': 'Serial:'
+Server (Trusted VPN Subnet): Server (Trusted VPN Subnet)
+? Server IP address or DNS hostname which will be used by Client to connect. If you use IP NAT you can set external Internet IP of your server here
+: Server IP address or DNS hostname which will be used by Client to connect. If you use IP NAT you can set external Internet IP of your server here
+? Server Port which will be used by Client to connect. If you use PORT NAT you can set external Internet Port of your server here
+: Server Port which will be used by Client to connect. If you use PORT NAT you can set external Internet Port of your server here
+Server Settings: Server Settings
+Server Time: Server Time
+Server time in it's local Time Zone: Server time in it's local Time Zone
+'Sets the minimum TLS version to accept from the peer. Full format option (to disable - comment with #).': 'Sets the minimum TLS version to accept from the peer. Full format option (to disable - comment with #).'
+Show or Hide Password: Show or Hide Password
+Sign In: Sign In
+Sign In Icon: Sign In Icon
+Sign in to start your session: Sign in to start your session
+Sign in with Google: Sign in with Google
+Sign out: Sign out
+Size in bits for your keypairs. The recommended value is 2048, leave it as-is. However can be set up to 4096.: Size in bits for your keypairs. The recommended value is 2048, leave it as-is. However can be set up to 4096.
+State: State
+Static IP: Static IP
+Static IP reservations: Static IP reservations
+'Status:': 'Status:'
+'Success:': 'Success:'
+Support Team: Support Team
+Swap: Swap
+SweetHome: SweetHome
+TCP or UDP server.: TCP or UDP server.
+TFAIssuer should have URL format.: TFAIssuer should have URL format.
+TLS-Crypt: TLS-Crypt
+TLS-Version-Min: TLS-Version-Min
+The Client Organisational Unit of DN Organisation.: The Client Organisational Unit of DN Organisation.
+The Client name of DN Organisation.: The Client name of DN Organisation.
+The Common Name of DN Organisation.: The Common Name of DN Organisation.
+The New Client e-mail address.: The New Client e-mail address.
+The Organisational Unit of DN Organisation.: The Organisational Unit of DN Organisation.
+The Server Certificate.: The Server Certificate.
+The Server Key.: The Server Key.
+The city of DN Organisation.: The city of DN Organisation.
+The e-mail address of DN Organisation.: The e-mail address of DN Organisation.
+? The keepalive directive causes ping-like messages to be sent back and forth over the link so that each side knows when the other side has gone down.
+: The keepalive directive causes ping-like messages to be sent back and forth over the link so that each side knows when the other side has gone down.
+The list of ciphers that the client can use.: The list of ciphers that the client can use.
+The master Certificate Authority (CA) certificate.: The master Certificate Authority (CA) certificate.
+The maximum allowed number of concurrently connected clients: The maximum allowed number of concurrently connected clients
+The name of DN Organisation.: The name of DN Organisation.
+The two-letter DN Organisational field for Country Code (e.g. UA).: The two-letter DN Organisational field for Country Code (e.g. UA).
+The two-letter DN Organisational field for country code (e.g. UA).: The two-letter DN Organisational field for country code (e.g. UA).
+The two-letter DN Organisational field for province code (e.g. KY for "Kyiv region").: The two-letter DN Organisational field for province code (e.g. KY for "Kyiv region").
+This Certificate will soon expire!: This Certificate will soon expire!
+This button will execute all the seteps above, one by one - delete PKI, Server keys, Client certificates and "*.ovpn".: This button will execute all the seteps above, one by one - delete PKI, Server keys, Client certificates and "*.ovpn".
+This button will execute all the steps above one by one - copy EasyRSA vars and create PKI, CA, Server, DH, TA and CRL.: This button will execute all the steps above one by one - copy EasyRSA vars and create PKI, CA, Server, DH, TA and CRL.
+This is EasyRSA VARS file.: This is EasyRSA VARS file.
+This option is used to define the file where OpenVPN Server will save log messages.: This option is used to define the file where OpenVPN Server will save log messages.
+This option is used to set the file where OpenVPN Server will report status.: This option is used to set the file where OpenVPN Server will report status.
+This option is used to set the verbosity level of log messages generated by the OpenVPN server (0 to 4): This option is used to set the verbosity level of log messages generated by the OpenVPN server (0 to 4)
+This option is used to set the version of OpenVPN Status report file. Used for openvpn-exporters.: This option is used to set the version of OpenVPN Status report file. Used for openvpn-exporters.
+This should be implemented on OpenVPN Server side. Number of days before expiration to automatically renew certificates.: This should be implemented on OpenVPN Server side. Number of days before expiration to automatically renew certificates.
+This user is Admin.: This user is Admin.
+This will prevent clients from connecting using their current certificates!: This will prevent clients from connecting using their current certificates!
+Tls-client: Tls-client
+Toggle navigation: Toggle navigation
+Topology: Topology
+Two Factor Authentication (2FA): Two Factor Authentication (2FA)
+'Two Factor Authorisation (2FA) QR Code:': 'Two Factor Authorisation (2FA) QR Code:'
+UA: UA
+UI: UI
+UI Settings: UI Settings
+Unique 2FA name of the certificate.: Unique 2FA name of the certificate.
+Unknown: Unknown
+Update: Update
+Update User: Update User
+Updated: Updated
+Used to push route for Home Network to "VLAN1" (Trusted VPN) subnet clients.: Used to push route for Home Network to "VLAN1" (Trusted VPN) subnet clients.
+Used to redirect all Client traffic via OpenVPN Server.: Used to redirect all Client traffic via OpenVPN Server.
+Used to route ("route [Guest subnet]") for Guest Network to for "VLAN2" (Guest Users) subnet clients.: Used to route ("route [Guest subnet]") for Guest Network to for "VLAN2" (Guest Users) subnet clients.
+Used to set specific User Authentication process (2FA, Radius, etc): Used to set specific User Authentication process (2FA, Radius, etc)
+User: User
+User Image: User Image
+User OpenVPN Server will use (non-Windows only).: User OpenVPN Server will use (non-Windows only).
+Username: Username
+Valid: Valid
+Vars Configuration: Vars Configuration
+Version: Version
+View Vars: View Vars
+View all: View all
+View all tasks: View all tasks
+View config: View config
+Virtual Address: Virtual Address
+WIKI page: WIKI page
+'Warning:': 'Warning:'
+? When this option uncommented, the OpenVPN server push a default route to the client, which tells client to route all Internet traffic through the VPN tunnel.
+: When this option uncommented, the OpenVPN server push a default route to the client, which tells client to route all Internet traffic through the VPN tunnel.
+Which TCP/UDP port should local OpenVPN Server container listen on.: Which TCP/UDP port should local OpenVPN Server container listen on.
+Which tunnel(tun) or bridge(tap) should OpenVPN use.: Which tunnel(tun) or bridge(tap) should OpenVPN use.
+Why not buy a new awesome theme?: Why not buy a new awesome theme?
+You are administrator. Wow!: You are administrator. Wow!
+You can't rollback any actions of this section!: You can't rollback any actions of this section!
+You have 10 notifications: You have 10 notifications
+You have 4 messages: You have 4 messages
+You have 9 tasks: You have 9 tasks
+alice@wonderland.ua: alice@wonderland.ua
+api.signal_sent: Signal sent
+auth-nocache: auth-nocache
+certs.email_body: Certificate details for %{name}
+certs.email_subject: Certificate Information for %{name}
+common.confirm_build_ca: Are you sure you want to build CA?
+common.confirm_build_server: Are you sure you want to build Server?
+common.confirm_copy_vars: Are you sure you want to Copy EasyRSA VARs?
+common.confirm_delete_user: Are you sure you want to delete this user?
+common.confirm_gen_crl: Are you sure you want to generate CRL?
+common.confirm_gen_dh: Are you sure you want to generate DH key?
+common.confirm_gen_ta: Are you sure you want to generate TA key?
+common.confirm_init_all: Are you sure you want to Initialize ALL?
+common.confirm_init_pki: Are you sure you want to Initialize PKI?
+common.confirm_remove_all: Are you sure you want to Remove ALL?
+common.confirm_remove_db: Are you sure you want to Remove OVPN DB?
+common.confirm_remove_ovpn: Are you sure you want to Remove all *.ovpn files?
+common.confirm_remove_pki: Are you sure you want to Remove PKI?
+common.confirm_remove_static: Are you sure you want to Remove all static IP reservations?
+common.confirm_save: Are you sure you want to save changes?
+common.confirm_save_manual: Are you sure you want to save the manual configuration?
+common.dark: Dark
+common.light: Light
+errors.invalid_credentials: Invalid login or password
+flash.cert_burned: Certificate %{0} (serial %{1}) deleted
+flash.cert_created: Certificate %{0} created
+flash.cert_renewed: Certificate %{0} (%{1}, serial %{2}) renewed
+flash.cert_revoked: Certificate %{0} (serial %{1}) revoked
+flash.client_template_updated: Client template saved
+flash.config_updated: Configuration saved
+flash.config_updated_not_reloaded: 'Configuration saved, but OpenVPN reload failed: %{0}'
+flash.container_restarted: Container %{0} restarted
+flash.logged_in: You have successfully logged in
+flash.logged_in_google: You have successfully logged in with Google
+flash.logged_out: You have successfully logged out
+flash.password_hash_failed: Unable to hash password
+flash.pki_deleted: PKI action %{0} completed
+flash.pki_initialized: PKI action %{0} completed
+flash.profile_updated: Profile updated
+flash.settings_updated: Settings saved
+flash.user_created: User %{0} created
+flash.user_deleted: User %{0} deleted
+flash.user_exists: User %{0} already exists
+flash.user_updated: User %{0} updated
+guide: guide
+here: here
+login.access_denied: User has not been allowed to access OpenVPN-UI admin interface
+login.google_denied: Your Email is not allowed to login
+login.html: login.html
+nav.language: Language
+nobody: nobody
+nogroup: nogroup
+openvpn:2080: openvpn:2080
+or in the official: or in the official
+org: org
+page.certificates: Certificates
+page.easyrsa_vars: EasyRSA Variables
+page.logs: OpenVPN - Logs
+page.maintenance: Maintenance
+page.openvpn_client_configuration: Client Settings
+page.openvpn_server_configuration: Server Settings
+page.profile_configuration: Profile Configuration
+page.status: OpenVPN
+page.ui_settings: OpenVPN - Settings
+persist-key: persist-key
+persist-tun: persist-tun
+pki/ca.crt: pki/ca.crt
+pki/crl.pem: pki/crl.pem
+pki/dh.pem: pki/dh.pem
+pki/ipp.txt: pki/ipp.txt
+pki/issued/server.crt: pki/issued/server.crt
+pki/private/server.key: pki/private/server.key
+push "dhcp-option DNS 1.0.0.1": push "dhcp-option DNS 1.0.0.1"
+push "dhcp-option DNS 8.8.8.8": push "dhcp-option DNS 8.8.8.8"
+push "redirect-gateway def1 bypass-dhcp": push "redirect-gateway def1 bypass-dhcp"
+push "route 10.0.60.0 255.255.255.0": push "route 10.0.60.0 255.255.255.0"
+redirect-gateway def1: redirect-gateway def1
+remote-cert-tls client: remote-cert-tls client
+remote-cert-tls server: remote-cert-tls server
+resolv-retry infinite: resolv-retry infinite
+route 10.0.71.0 255.255.255.0: route 10.0.71.0 255.255.255.0
+server 10.0.70.0 255.255.255.0: server 10.0.70.0 255.255.255.0
+subnet: subnet
+sweet@home.ua: sweet@home.ua
+tcp: tcp
+tls-client: tls-client
+tls-crypt pki/ta.key: tls-crypt pki/ta.key
+tls-version-min 1.2: tls-version-min 1.2
+tun: tun
+udp: udp
+up to 10 min: up to 10 min
+validation.email: Invalid email address
+validation.min_size: Minimum 6 characters
+validation.password_mismatch: Passwords do not match
+validation.required: Required field
+virtual IP address associations. Used for Client static IP configuration.: virtual IP address associations. Used for Client static IP configuration.
+with Google: with Google
+certs.email_greeting: Dear %{name},
+certs.email_intro: Below is your new VPN certificate details.
+certs.email_name: Name
+certs.email_tfa: Two Factor Authentication (2FA) name(if applicable)
+certs.email_registered: The Certificate is registered on e-mail %{email} and will be valid until %{expiration}.
+certs.email_closing: Please take care.
+certs.email_signature: Sincerely yours, %{org} engineering team.

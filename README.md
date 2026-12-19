@@ -24,10 +24,10 @@ Quick to deploy and easy to use, makes work with small OpenVPN environments a br
 * Restart OpenVPN Server and OpenVPN UI from web interface
 * **OpenVPN-UI users management**. Administrators has full access, regular users to Certificates management, logs and status page only.
 * OpenVPN-UI Admin user and password can be passed via environment variables to container
+* **Localized web interface** with English and Simplified Chinese (`zh-CN`) support and a language switcher
 * Updated infrustracture:
   * Alpine Linux as fastest and secure base image
-  * GoLang 1.21
-  * Beego 2.1 with all vulnerabilities fixed
+  * Rust 1.85+ backend built with axum, Tokio and SQLite
   * Easy-rsa 3.X
   * Openssl 3.X
   * OpenVPN 2.5.8 Server is fully compatible
@@ -47,7 +47,7 @@ For the best experience, it is recommended to deploy it within a Docker environm
 However it works fine as standalone application with standalone OpenVPN server as well.
 ### Intel x86 and AMD64 platforms
 You can run both containers from the official [openvpn-server](https://github.com/d3vilh/openvpn-server) repository, `docker-compose-openvpnui.yml`.
-It includes all the files in its main directory. 
+It includes all the files in its main directory.
 
 For automated installation on baremetal x86-64 servers, Cloud or VM installation, please use [openvpn-aws](https://github.com/d3vilh/openvpn-aws) project.
 It, as well, includes all the necessary scripts for easy installation of OpenVPN-UI and OpenVPN server on any x86-64 platform.
@@ -57,7 +57,7 @@ For Raspberry-Pi and other ARM devices, consider [Raspberry-Gateway](https://git
 It has all the necessary scripts for easy installation and lot of additional features.
 
 You can run both containers from the [openvpn-server](https://github.com/d3vilh/openvpn-server) repository as well (use `docker-compose-openvpnui.yml`).
-It includes all the files in its main directory, as well. 
+It includes all the files in its main directory, as well.
 
 ### Manual installation
 
@@ -96,7 +96,7 @@ services:
        container_name: openvpn
        image: d3vilh/openvpn-server:latest
        privileged: true
-       ports: 
+       ports:
           - "1194:1194/udp"
        environment:
            TRUST_SUB: 10.0.70.0/24
@@ -129,7 +129,7 @@ services:
            - ./pki:/usr/share/easy-rsa/pki
            - /var/run/docker.sock:/var/run/docker.sock:ro
        restart: always
-``` 
+```
 
 <details>
   <summary>If you start this compose file with volumes listed above (click to see detail)</summary>
@@ -159,7 +159,7 @@ sudo docker compose -f docker-compose.yml up -d
 ```
 </details>
 
-**Where:** 
+**Where:**
 * `TRUST_SUB` is Trusted subnet, from which OpenVPN server will assign IPs to trusted clients (default subnet for all clients)
 * `GUEST_SUB` is Gusets subnet for clients with internet access only
 * `HOME_SUB` is subnet where the VPN server is located, thru which you get internet access to the clients with MASQUERADE
@@ -174,7 +174,7 @@ IPT FWD Chains:
        0        0 DROP       1    --  *      *       10.0.71.0/24         0.0.0.0/0            icmptype 8
        0        0 DROP       1    --  *      *       10.0.71.0/24         0.0.0.0/0            icmptype 0
        0        0 DROP       0    --  *      *       10.0.71.0/24         192.168.88.0/24
-``` 
+```
 Here is possible content of `fw-rules.sh` file to apply additional rules:
 ```shell
 ~/openvpn-server $ cat fw-rules.sh
@@ -230,30 +230,18 @@ docker run  --interactive --tty --rm \
 
 #### Building own image
 ##### Prerequisites
-As prerequisite, you need to have Docker and GoLang to be installed and running:
+As prerequisite, you need to have Docker installed and running:
 ```
 sudo apt-get install docker.io -y
 sudo systemctl restart docker
 ```
 
-To install Golang go to [https://go.dev/dl](https://go.dev/dl/) and copy download URL for Go1.20.X version of your arch and follow the instructions below.
-
-Example for ARM64:
-
-```shell
-wget https://golang.org/dl/go1.20.linux-arm64.tar.gz
-sudo tar -C /usr/local -xzf go1.20.linux-arm64.tar.gz
-echo "export PATH=$PATH:/usr/local/go/bin" >> /etc/profile
-source /etc/profile
-go version 
-```
-
 ##### Building the image
-To build the OpenVPN-UI image:
+No local Rust toolchain is required: the container build compiles the Rust backend in a multi-stage Docker build. To build the OpenVPN-UI image:
 ```shell
-cd build; ./build_openvpn-ui.sh
+cd build; ./build.sh
 ```
-The new image will have `openvpn-ui` name.
+The new image will have `local/openvpn-ui` name. You can override the image name with `IMAGE_NAME` and the builder/runtime base images with `RUST_IMAGE` and `RUNTIME_IMAGE`.
 
   </details>
 
@@ -263,78 +251,40 @@ The new image will have `openvpn-ui` name.
 #### Standalone installation without docker and docker-compose
 
 If you have your OpenVPN server up and running on the same host, you can install OpenVPN-UI as standalone application.
-For this you need to have GoLang installed on your host to build all the necessary binaries on the server itself.
+You need a Rust toolchain (Rust 1.85 or newer) to build OpenVPN-UI on the server itself.
 
-To make installation easier, version 0.9.5 now includes a [`standalone-install.sh`](https://github.com/d3vilh/openvpn-ui/blob/e2f452d2872a022147f8c58213fa4306f61e65e8/build/standalone-install.sh) script. This script helps you step by step, starting with downloading and installing GoLang, and ending with building the binaries.
+To make installation easier, the [`standalone-install.sh`](build/standalone-install.sh) script helps you step by step: it can install Rust via rustup, install the required system packages, and build the release binary with Cargo.
 
-At the moment script supports Debian based systems only.
+At the moment the script supports Debian based systems only.
 
-Here is installation process example:
+Example installation:
 ```bash
-superdude@bookworm64:~/build/openvpn-ui/build$ ./standalone-install.sh
-This script will install OpenVPN-UI and all the dependencies on your local environment. No containers will be used.
-Do you want to continue? (y/n)y
-Golang version 1.21 is not installed.
-Would you like to install it? (y/n) y
---2024-02-20 16:37:47--  https://golang.org/dl/go1.21.5.linux-amd64.tar.gz
-go1.21.5.linux-amd64.tar.gz      100%[========================================================>]  63.53M  3.01MB/s    in 20s
-2024-02-20 16:38:08 (3.23 MB/s) - 'go1.21.5.linux-amd64.tar.gz' saved [66618285/66618285]
-Would you like to run apt-get update? (y/n) y
-Updating current environment with apt-get update
-[sudo] password for superdude:
-No VM guests are running outdated hypervisor (qemu) binaries on this host.
-Would you like to download all necessary Go modules? (y/n) y
-Downloading all Go modules (go mod download)
-Would you like to install Beego v2? (y/n) y
-Installing BeeGo v2
-go: downloading github.com/beego/bee/v2 v2.0.2-0.20230830024958-01d397161933
-go: downloading github.com/matttproud/golang_protobuf_extensions v1.0.4
-Would you like to build OpenVPN-UI and install qrencode? (y/n) y
-Installing OpenVPN-UI and qrencode
-Cloning qrencode into build directory
-Cloning into 'qrencode'...
-remote: Enumerating objects: 35, done.
-Resolving deltas: 100% (8/8), done.
-Building and packing OpenVPN-UI
-2024/02/20 17:15:07 INFO     ▶ 0001 Getting bee latest version...
-2024/02/20 17:15:08 INFO     ▶ 0002 Your bee are up to date
-______
-| ___ \
-| |_/ /  ___   ___
-| ___ \ / _ \ / _ \
-| |_/ /|  __/|  __/
-\____/  \___| \___| v2.1.0
-2024/02/20 17:20:55 SUCCESS  ▶ 0004 Build Successful!
-2024/02/20 17:21:02 SUCCESS  ▶ 0009 Application packed!
-Building qrencode
-Moving qrencode to GOPATH
-All done.
-superdude@bookworm64:~/build/openvpn-ui/build$ 
+cd openvpn-ui/build
+./standalone-install.sh
 ```
-After build and installation is complete:
-1. Put archive `openvpn-ui.tar.gz` with binaries to the desired directory where you would like to run OpenVPN-UI from.
-2. Uncompress it with `tar -xzf openvpn-ui.tar.gz`.
-3. Double check openvpn-ui binary has +x permissions for your user.
-4. Create `db` directory in the same directory where `openvpn-ui` binary is located.
-5. Update `OpenVpnPath` and `EasyRsaPath` with real location of your OpenVPN server config (`/etc/openvpn`) and EasyRSA (`/usr/share/easy-rsa`) in main application config file - `./conf/app.conf` file. 
-6. Set `EnableAdmin = false` and `RunMode = prod` in the same file, if you don't need to run BeeGo in development mode and don't need BeeGo admin console to run (in most cases you don't need it).
-7. On the first run set `OPENVPN_ADMIN_USERNAME` and `OPENVPN_ADMIN_PASSWORD` environment variables to create admin user with secret password:
+
+After the build and installation is complete:
+1. Copy the `target/release/openvpn-ui` binary, together with `views/`, `static/`, `locales/`, `conf/` and the helper scripts from `build/assets/` to your deployment directory.
+2. Place the helper scripts in `/opt/scripts` (or point `OPENVPN_UI_SCRIPTS_DIR` to their directory) and make sure `bash`, `easy-rsa`, `openssl`, `curl`, `jq`, `oathtool` and `qrencode` are available.
+3. Create a `db` directory in the same directory where you run OpenVPN-UI (`DbPath` defaults to `./db/data.db`).
+4. Update `OpenVpnPath` and `EasyRsaPath` with the real location of your OpenVPN server config (`/etc/openvpn`) and EasyRSA (`/usr/share/easy-rsa`) in `conf/app.conf`.
+5. On the first run set `OPENVPN_ADMIN_USERNAME` and `OPENVPN_ADMIN_PASSWORD` environment variables to create an admin user with a secret password:
 ```bash
 export OPENVPN_ADMIN_USERNAME=admin
 export OPENVPN_ADMIN_PASSWORD=$3kR3tPa$Sw0rd
 ```
-8. doublecheck enviroment variables are set properly:
+6. Double-check environment variables are set properly:
 ```bash
 echo $OPENVPN_ADMIN_USERNAME
 echo $OPENVPN_ADMIN_PASSWORD
 ```
-This should return your username and password you will use for the first login into UI. It is mandatory to set this vars on the first application start only. So OpenVPN-UI will create your Admin user with your own credentials.
+This should return your username and password you will use for the first login into UI. It is mandatory to set these variables on the first application start only. OpenVPN-UI will create your Admin user with your own credentials.
 
-9. Run `./openvpn-ui` binary and login with your new credentials.
+7. Run `./openvpn-ui -config conf` and login with your new credentials.
 
-10. Go to `Configuration > OpenVPN Server` and update all the fields with your current `server.conf` options.
+8. Go to `Configuration > OpenVPN Server` and update all the fields with your current `server.conf` options.
 
-11. For security reasons **you have to unset**  vars after successful login, so it will be removed from the local server environment:
+9. For security reasons **you have to unset** the variables after successful login, so they will be removed from the local server environment:
 
 ```bash
 unset OPENVPN_ADMIN_USERNAME
@@ -417,7 +367,7 @@ docker-compose up -d
 ```shell
 admin@aws3:~/openvpn $ docker logs openvpn-ui
 ...
-2023/09/03 12:38:50.650 [I] [server.go:280]  http server Running on http://:8080
+2026/01/01 00:00:00.000 INFO openvpn_ui: OpenVPN UI listening addr=0.0.0.0:8080
 admin@aws3:~/openvpn $
 
 admin@aws3:~/openvpn $ docker logs openvpn
@@ -493,14 +443,14 @@ And you are done with the upgrade process.
   | **0.9.2** | user            | is_admin                      | Your username > Profile         |
   | **0.9.3** | o_v_config      | func_mode                     | Configuration > OpenVPN Server  |
   | **0.9.3** | o_v_config      | script_security               | Configuration > OpenVPN Server  |
-  | **0.9.3** | o_v_config      | user_pass_verify              | Configuration > OpenVPN Server  |    
+  | **0.9.3** | o_v_config      | user_pass_verify              | Configuration > OpenVPN Server  |
   | **0.9.3** | o_v_client_config | func_mode                   | Configuration > OpenVPN Client  |
   | **0.9.3** | o_v_client_config | t_f_a_issuer                | Configuration > OpenVPN Client  |
   | **0.9.3** | o_v_client_config | custom_conf_one             | Configuration > OpenVPN Client  |
   | **0.9.3** | o_v_client_config | custom_conf_two             | Configuration > OpenVPN Client  |
   | **0.9.3** | o_v_client_config | custom_conf_three           | Configuration > OpenVPN Client  |
   | **0.9.4** | **no schema changes** | **no schema changes**     | **no schema changes**           |
-  | **0.9.5** | **no schema changes** | **no schema changes**     | **no schema changes**           |  
+  | **0.9.5** | **no schema changes** | **no schema changes**     | **no schema changes**           |
 
   </details>
 
@@ -549,7 +499,7 @@ docker-compose up -d
 ```shell
 admin@aws3:~/openvpn $ docker logs openvpn-ui
 ...
-2023/09/03 12:38:50.650 [I] [server.go:280]  http server Running on http://:8080
+2026/01/01 00:00:00.000 INFO openvpn_ui: OpenVPN UI listening addr=0.0.0.0:8080
 admin@aws3:~/openvpn $
 
 admin@aws3:~/openvpn $ docker logs openvpn
@@ -558,11 +508,14 @@ Start openvpn process...
 admin@aws3:~/openvpn $
 ```
 
-Thats it you are back to the previous version. 
+Thats it you are back to the previous version.
   </details>
 
 ## Configuration
-**OpenVPN UI** can be accessed on own port (*e.g. http://localhost:8080), the default user and password is `admin/gagaZush` preconfigured in `config.yml` if you are using Raspberry-Gateway or Openvpn-aws projects. For standalone installation, you can pass your own credentials via environment variables to container (refer to [Manual installation](https://github.com/d3vilh/openvpn-ui#manual-installation)).
+**OpenVPN UI** can be accessed on its own port (e.g. http://localhost:8080). The admin user and password can be provided via the `OPENVPN_ADMIN_USERNAME` and `OPENVPN_ADMIN_PASSWORD` environment variables on first start (or are preconfigured in `app.conf`/deployment templates if you are using Raspberry-Gateway or Openvpn-aws projects). For standalone installation, you can pass your own credentials via environment variables (refer to [Standalone installation](https://github.com/d3vilh/openvpn-ui#standalone-installation-without-docker-and-docker-compose)).
+
+### Localization
+The web interface supports English (`en`) and Simplified Chinese (`zh-CN`). Use the language switcher in the top navigation bar (or on the login page) to change the interface language. Translations live in [`locales/en.yml`](locales/en.yml) and [`locales/zh-CN.yml`](locales/zh-CN.yml).
 
 ### Container volume
 The container volume can be initialized by using the [d3vilh/openvpn-server](https://github.com/d3vilh/openvpn-server) image with included scripts to automatically generate everything you need on the first run:
@@ -577,7 +530,7 @@ However you can generate all the above components on OpenVPN UI `Configuration >
 ### EasyRSA vars
 You can update all EasyRSA parameters with OpenVPN UI on `Configuration > EasyRSA vars` page. You also can set custom EasyRSA vars for every new Client Certificate during its creation.
 
-If you are running OpenVPN-UI as manuall installation, please be sure `easy-rsa.vars` is set properly and placed in `.config` container volume as `easy-rsa.vars`. 
+If you are running OpenVPN-UI as manuall installation, please be sure `easy-rsa.vars` is set properly and placed in `.config` container volume as `easy-rsa.vars`.
 
 In this case your custom EasyRSA options will be applied on the first OpenVPN Server start post PKI init step.
 
@@ -608,7 +561,7 @@ The default topology is `subnet`, because it works on the widest range of OS. `p
 
 The server config by default [specifies](https://github.com/d3vilh/openvpn-server/tree/main/config/server.conf#L35) `push redirect-gateway def1 bypass-dhcp`, meaning that after establishing the VPN connection, all traffic will go through the VPN. This might cause problems if you use local DNS recursors which are not directly reachable, since you will try to reach them through the VPN and they might not answer to you. If that happens, use public DNS resolvers like those of OpenDNS (`208.67.222.222` and `208.67.220.220`) or Google (`8.8.4.4` and `8.8.8.8`).
 
-If you wish to use your local DNS server (Pi-Hile?), you have to modify a [dns-configuration](https://github.com/d3vilh/openvpn-server/tree/main/config/server.conf#L21) with your local DNS IP address. 
+If you wish to use your local DNS server (Pi-Hile?), you have to modify a [dns-configuration](https://github.com/d3vilh/openvpn-server/tree/main/config/server.conf#L21) with your local DNS IP address.
 
 This also can be done easy via `"Configuration" > "OpenVPN Server" > "Push DHCP"` options on OpenVPN UI webpage.
 
@@ -624,7 +577,7 @@ However you can be desired to share internet over VPN with specific, Guest Clien
 To assign desired subnet policy to the specific client, you have to define static IP address for the client during its profile/Certificate creation.
 To do that, just enter `"Static IP (optional)"` field in `"Certificates"` page and press `"Create"` button.
 
-> Keep in mind, by default, all the clients have full access, so you don't need to specifically configure static IP for your own devices, your home devices always will land to **"Trusted"** subnet by default. 
+> Keep in mind, by default, all the clients have full access, so you don't need to specifically configure static IP for your own devices, your home devices always will land to **"Trusted"** subnet by default.
 
 ### Firewall rules
 
@@ -638,9 +591,9 @@ IPT FWD Chains:
        0        0 DROP       1    --  *      *       10.0.71.0/24         0.0.0.0/0            icmptype 8
        0        0 DROP       1    --  *      *       10.0.71.0/24         0.0.0.0/0            icmptype 0
        0        0 DROP       0    --  *      *       10.0.71.0/24         192.168.88.0/24
-``` 
+```
 
-You can apply optional Firewall rules in `~/openvpn-server/fw-rules.sh` file, which will be executed on the container start. 
+You can apply optional Firewall rules in `~/openvpn-server/fw-rules.sh` file, which will be executed on the container start.
 
 Here is example of blocking all the traffic between 2 "Trusted" subnet clients:
 ```shell
@@ -703,13 +656,13 @@ All the Server and Client configuration located in Docker volume and can be ease
 ### Generating .OVPN client profiles
   <details>
       <summary>How to generate .OVPN client profile</summary>
-You can update external client IP and port address anytime under `"Configuration > OpenVPN Client"` menue. 
+You can update external client IP and port address anytime under `"Configuration > OpenVPN Client"` menue.
 
 For this go to `"Configuration > OpenVPN Client"`:
 
 <img src="https://github.com/d3vilh/openvpn-ui/blob/main/docs/images/OpenVPN-UI-ext_serv_ip1.png" alt="Configuration > Settings" width="350" border="1" />
 
-And then update `"Connection Address"` and `"Connection Port"` fields with your external Internet IP and Port. 
+And then update `"Connection Address"` and `"Connection Port"` fields with your external Internet IP and Port.
 
 To generate new Client Certificate go to `"Certificates"`, then press `"Create Certificate"` button, enter new VPN client name, complete all the rest fields and press `"Create"` to generate new Client certificate:
 
@@ -784,7 +737,7 @@ Procedure for 2FA generation is the same as for regular certificate, but you hav
 
 <img src="https://github.com/d3vilh/openvpn-ui/blob/main/docs/images/OpenVPN-UI-2FA-Cert-Create.png" alt="2FA Certificate create" width="600" border="1" />
 
-> **Note**: For Multifactor Authentication (MFA), you can add one more password by completing **`Passphrase`** option. 
+> **Note**: For Multifactor Authentication (MFA), you can add one more password by completing **`Passphrase`** option.
 
 Both **`Passphrase`** and **`Client Static IP`** are optional parameters.
 
@@ -821,7 +774,7 @@ When you'll be prompted to Enter the password, you have to enter your 2FA token 
 
 Connection will be suceeded if you entered `2FA Name` and 2FA token correctly.
 
-For MFA authentication you can use optional `Passphrase` when generating new Client certificate, to protect your 2FA token with additional password. In this case you have to enter your `Passphrase` as a `Private Key Password` and 2FA token as `Password`: 
+For MFA authentication you can use optional `Passphrase` when generating new Client certificate, to protect your 2FA token with additional password. In this case you have to enter your `Passphrase` as a `Private Key Password` and 2FA token as `Password`:
 
 <img src="https://github.com/d3vilh/openvpn-ui/blob/main/docs/images/OpenVPN-UI-2FA-mobi-password-cert.png" alt="2FA OpenVPN Connect profile 2FA and Certificate passwords" width="350" border="1" />
 
@@ -830,7 +783,7 @@ For MFA authentication you can use optional `Passphrase` when generating new Cli
 ### Authentication with Google APIs (OAuth 2.0)
 Starting from vestion `0.9.5.5` OpenVPN-UI support [OAuth 2.0 authentication with Google APIs](https://developers.google.com/identity/protocols/oauth2).
 
-Gogle configurations can be passed as Environment Variables. Here we can update secrets , cliendID from [google developer console](https://console.developers.google.com/) and allowed domains checked which email domains are allowed. 
+Gogle configurations can be passed as Environment Variables. Here we can update secrets , cliendID from [google developer console](https://console.developers.google.com/) and allowed domains checked which email domains are allowed.
 
 Required ENV variables for google login to work.
 >          GOOGLE_CLIENT_ID
@@ -840,7 +793,7 @@ Required ENV variables for google login to work.
 
 Kudos to [opsnin](https://github.com/d3vilh/openvpn-ui/pull/89) for this feature.
 ### User Management
-Starting from `v.0.9.2` OpenVPN UI has user management feature. 
+Starting from `v.0.9.2` OpenVPN UI has user management feature.
 
 You can create and delete users with different privileges - Administrators or regular users:
 * Administrators has full access

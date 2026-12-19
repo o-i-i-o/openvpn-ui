@@ -1,24 +1,24 @@
-{{if .flash}}
-    {{if (index .flash "warning")}}
+{% if flash %}
+    {% if flash["warning"] %}
         <div class="alert alert-warning" role="alert">
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <button type="button" class="close" data-dismiss="alert" aria-label="{{ t("Close") }}"><span aria-hidden="true">&times;</span></button>
             <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
-            <span class="sr-only">Warning:</span>
-            {{index .flash "warning"}}
+            <span class="sr-only">{{ t("Warning:") }}</span>
+            {{ flash["warning"] }}
         </div>
-    {{else if (index .flash "error")}}
+    {% elif flash["error"]%}
         <div class="alert alert-danger" role="alert">
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <button type="button" class="close" data-dismiss="alert" aria-label="{{ t("Close") }}"><span aria-hidden="true">&times;</span></button>
             <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
-            <span class="sr-only">Error:</span>
-            {{index .flash "error"}}
+            <span class="sr-only">{{ t("Error:") }}</span>
+            {{ flash["error"] }}
         </div>
-    {{else if (index .flash "success")}}
+    {% elif flash["success"]%}
         <div class="alert alert-success" role="alert">
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <button type="button" class="close" data-dismiss="alert" aria-label="{{ t("Close") }}"><span aria-hidden="true">&times;</span></button>
             <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
-            <span class="sr-only">Success:</span>
-            {{index .flash "success"}}
+            <span class="sr-only">{{ t("Success:") }}</span>
+            {{ flash["success"] }}
         </div>
-    {{end}}
-{{end}}
+    {% endif %}
+{% endif %}

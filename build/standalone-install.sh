@@ -1,138 +1,69 @@
 #!/bin/bash
-# VERSION 0.3 by d3vilh@github.com aka Mr. Philipp.
-#
+# Build OpenVPN-UI (Rust backend) and install the required local dependencies.
+set -euo pipefail
 
-# All the variables
-GOVERSION="1.22.3"
+MIN_RUST_VERSION="1.85"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-# Description
-echo "This script will install OpenVPN-UI and all the dependencies on your local environment. No containers will be used."
-# Ask for confirmation
-read -p "Do you want to continue? (y/n)" -n 1 -r
-echo    # move to a new line
-if [[ ! $REPLY =~ ^[Yy]$ ]]
-then
+confirm() {
+    local answer
+    read -r -p "$1 (y/n) " -n 1 answer
+    echo
+    [[ "$answer" =~ ^[Yy]$ ]]
+}
+
+echo "This script will install OpenVPN-UI and its dependencies on your local environment. No containers will be used."
+if ! confirm "Do you want to continue?"; then
     exit 1
 fi
 
-# Check if Go is installed and the version is supported
-go_version=$(go version 2>/dev/null | awk '{print $3}' | tr -d "go")
-if [[ -z "$go_version" || "$go_version" < $GOVERSION ]]
-then
-    echo "Golang version ${GOVERSION} is not installed."
-    read -p "Would you like to install it? (y/n) " -n 1 -r
-    echo    # move to a new line
-    if [[ $REPLY =~ ^[Yy]$ ]]
-    then
-        # Check the architecture of the machine
-        arch=$(uname -m)
-        if [[ "$arch" == "x86_64" ]]; then
-            # Install Go for x86_64
-            wget https://golang.org/dl/go${GOVERSION}.linux-amd64.tar.gz
-            sudo tar -C /usr/local -xzf go${GOVERSION}.linux-amd64.tar.gz
-        elif [[ "$arch" == "aarch64" ]]; then
-            # Install Go for arm64
-            wget https://golang.org/dl/go${GOVERSION}.linux-arm64.tar.gz
-            sudo tar -C /usr/local -xzf go${GOVERSION}.linux-arm64.tar.gz
-        elif [[ "$arch" == "armv7l" ]]; then
-            # Install Go for armv7l
-            wget https://golang.org/dl/go${GOVERSION}.linux-armv7l.tar.gz
-            sudo tar -C /usr/local -xzf go${GOVERSION}.linux-armv7l.tar.gz
-        elif [[ "$arch" == "armv6l" ]]; then
-            # Install Go for armv6l
-            wget https://golang.org/dl/go${GOVERSION}.linux-armv6l.tar.gz
-            sudo tar -C /usr/local -xzf go${GOVERSION}.linux-armv6l.tar.gz
-        else
-            echo "Unsupported architecture."
-            exit 1
-        fi
-        export PATH=$PATH:/usr/local/go/bin
-        echo "export PATH=$PATH:$(go env GOPATH)/bin" >> ~/.bashrc
-        source ~/.bashrc
+# Check for Rust/Cargo.
+if ! command -v cargo >/dev/null 2>&1; then
+    echo "Rust/Cargo is not installed (minimum supported version: ${MIN_RUST_VERSION})."
+    if confirm "Would you like to install Rust via rustup?"; then
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+        # shellcheck disable=SC1091
+        source "$HOME/.cargo/env"
     else
-        read -p "Would you like to continue without Golang ${GOVERSION} installation? (y/n) " -n 1 -r
-        echo    # move to a new line
-        if [[ ! $REPLY =~ ^[Yy]$ ]]
-        then
-            echo "Installation terminated by user."
-            exit 1
-        fi
+        echo "Installation terminated: Cargo is required to build OpenVPN-UI."
+        exit 1
     fi
 fi
 
-# Update your system
-read -p "Would you like to run apt-get update? (y/n) " -n 1 -r
-echo    # move to a new line
-if [[ $REPLY =~ ^[Yy]$ ]]
-then
-    # Update your system
-    echo "Updating current environment with apt-get update"
+echo "Using $(rustc --version) / $(cargo --version)"
+
+if confirm "Would you like to run apt-get update?"; then
+    echo "Updating package metadata with apt-get update"
     sudo apt-get update -y
 fi
 
-# Install necessary tools
-read -p "Would you like to install the dependencies (sed, gcc, git, musl-tools, easy-rsa, curl, jq, oathtool)? (y/n) " -n 1 -r
-echo    # move to a new line
-if [[ $REPLY =~ ^[Yy]$ ]]
-then
-    # Install necessary tools
-    echo "Installing dependencies (sed, gcc, git, musl-tools, easy-rsa, curl, jq, oathtool)"
-    sudo apt-get install -y sed gcc git musl-tools easy-rsa curl jq oathtool
+if confirm "Would you like to install the runtime/build dependencies (build-essential, pkg-config, curl, git, jq, easy-rsa, oathtool, qrencode)?"; then
+    echo "Installing dependencies"
+    sudo apt-get install -y \
+        build-essential \
+        pkg-config \
+        ca-certificates \
+        curl \
+        git \
+        jq \
+        easy-rsa \
+        oathtool \
+        qrencode
 fi
 
-# Go Modules download
-read -p "Would you like to download all necessary Go modules? (y/n) " -n 1 -r
-echo    # move to a new line
-if [[ $REPLY =~ ^[Yy]$ ]]
-then
-    # Download all Go modules
-    echo "Downloading all Go modules (go mod download)"
-    go mod download
+if confirm "Would you like to build the OpenVPN-UI release binary?"; then
+    echo "Building OpenVPN-UI with Cargo"
+    cd "$REPO_ROOT"
+    cargo build --release --locked
+    echo "Built: $REPO_ROOT/target/release/openvpn-ui"
 fi
 
-read -p "Would you like to install Beego v2? (y/n) " -n 1 -r
-echo    # move to a new line
-if [[ $REPLY =~ ^[Yy]$ ]]
-then
-    # Install Beego
-    echo "Installing BeeGo v2"
-    go install github.com/beego/bee/v2@develop
-fi
+cat <<EOF
 
-# Installing OpenVPN-UI and qrencode
-read -p "Would you like to build OpenVPN-UI and qrencode binaries? (y/n) " -n 1 -r
-echo    # move to a new line
-if [[ $REPLY =~ ^[Yy]$ ]]
-then
-    # Install OpenVPN-UI and qrencode
-    echo "Installing OpenVPN-UI and qrencode"
-    source ~/.bashrc # reload bashrc to get bee command
-    echo "Cloning qrencode into build directory"
-    git clone https://github.com/d3vilh/qrencode
-
-    # Set environment variables
-    export GO111MODULE='auto'
-    export CGO_ENABLED=1
-    export CC=musl-gcc 
-
-    # Packing openvpn-ui
-    cd ../
-    echo "Building and packing OpenVPN-UI"
-    # Execute bee pack
-    export PATH=$PATH:$(go env GOPATH)/bin
-    go env -w GOFLAGS="-buildvcs=false"
-    source ~/.bashrc
-    bee version
-    bee pack -exr='^vendor|^ace.tar.bz2|^data.db|^build|^README.md|^docs'
-
-    # Build qrencode
-    echo "Building qrencode"
-    cd build/qrencode
-    go build -o qrencode main.go
-    chmod +x qrencode
-    echo "Moving qrencode to GOPATH"
-    mv qrencode $(go env GOPATH)/bin
-    cd ../
-fi
-
-printf "\033[1;34mAll done.\033[0m\n"
+Build finished. To run OpenVPN-UI as a standalone application:
+  1. Copy the binary, views/, static/, locales/, conf/ and the scripts from build/assets/ to your deployment directory.
+  2. Place the helper scripts in /opt/scripts (or set OPENVPN_UI_SCRIPTS_DIR to their directory).
+  3. Update OpenVpnPath, EasyRsaPath and DbPath in conf/app.conf.
+  4. On first start, set OPENVPN_ADMIN_USERNAME and OPENVPN_ADMIN_PASSWORD, then run ./openvpn-ui -config conf.
+EOF

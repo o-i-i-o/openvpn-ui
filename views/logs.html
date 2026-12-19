@@ -1,12 +1,12 @@
-{{ template "layout/base.html" . }}
-{{define "head"}}
-<title>OpenVPN - Logs</title>
-{{end}}
+{% extends "layout/base.html" %}
+{% block head %}
+<title>{{ t("OpenVPN - Logs") }}</title>
+{% endblock %}
 
-{{define "body"}}
+{% block body %}
 <div class="card card-default">
   <div class="card-header with-border">
-    <h3 class="card-title">OpenVPN Server log</h3>
+    <h3 class="card-title">{{ t("OpenVPN Server log") }}</h3>
       <div class="pull-right card-tools">
         <button type="button" class="btn btn-tool" data-card-widget="collapse">
           <i class="fa fa-minus"></i></button>
@@ -18,30 +18,32 @@
         <textarea type="text" class="form-control my-textarea" name="Logs"
          id="Logs" spellcheck="false" rows="15">
 
-        {{ range $i, $line := .logs }}{{$line}}
-        {{ end }}
+        {% for i, line in logs %}{{ line }}
+        {% endfor %}
 
         </textarea>
       </div>
     </form>
-    <span id="helpBlock" class="text-muted">Last 300 lines of openvpn.log</span>
+    <span id="helpBlock" class="text-muted">{{ t("Last 300 lines of openvpn.log") }}</span>
   </div>
   <!-- /.card-body -->
-</div>  
+</div>
 <!--script>
   createEditor("Logs", "700px", "clouds", "ovpn", true);
 </script-->
 
 <script>
+  window.addEventListener('load', function () {
   // Check if "themeEditor" is set in localStorage
   if (localStorage.getItem("theme") === "dark") {
     createEditor("Logs", "700px", "clouds_midnight", "ovpn", true);
   } else {
     createEditor("Logs", "700px", "clouds", "ovpn", true);
   }
+  });
 </script>
 
 
 
 <!-- /.box -->
-{{end}}
+{% endblock %}
