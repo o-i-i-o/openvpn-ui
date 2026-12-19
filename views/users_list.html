@@ -1,0 +1,78 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Users") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="card card-default">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-users"></i> {{ t("Users") }}</h3>
+    <div class="card-tools">
+      <a href="/users/new" class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i> {{ t("as.new_user") }}</a>
+      <a href="/groups" class="btn btn-default btn-sm"><i class="fas fa-user-friends"></i> {{ t("nav.groups") }}</a>
+      <a href="/connection-policies" class="btn btn-default btn-sm"><i class="fas fa-file-contract"></i> {{ t("nav.connection_policies") }}</a>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>{{ t("Login") }}</th>
+            <th>{{ t("Name") }}</th>
+            <th>{{ t("Email") }}</th>
+            <th>{{ t("nav.groups") }}</th>
+            <th>{{ t("nav.connection_policies") }}</th>
+            <th>{{ t("Admin") }}</th>
+            <th>MFA</th>
+            <th>{{ t("as.certificate") }}</th>
+            <th class="text-right">{{ t("Actions") }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>
+              <a href="/users/{{ u.Id }}"><strong>{{ u.Login or u.Name }}</strong></a>
+              {% if u.Locked %}<span class="badge badge-danger">{{ t("as.locked") }}</span>{% endif %}
+            </td>
+            <td>{{ u.Name }}</td>
+            <td>{{ u.Email }}</td>
+            <td>
+              {% for g in groups %}{% if g.Id == u.GroupId %}<span class="badge badge-info">{{ g.Name }}</span>{% endif %}{% endfor %}
+              {% if u.GroupId == 0 %}<span class="text-muted">-</span>{% endif %}
+            </td>
+            <td>
+              {% for p in policies %}{% if p.Id == u.PolicyId %}{{ p.Name }}{% endif %}{% endfor %}
+              {% if u.PolicyId == 0 %}<span class="text-muted">-</span>{% endif %}
+            </td>
+            <td>{% if u.IsAdmin %}<span class="badge badge-primary">{{ t("Admin") }}</span>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+            <td>{% if u.MfaEnabled %}<span class="badge badge-success">MFA</span>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+            <td>
+              {% if u.CertCn %}
+                <span class="badge badge-success">{{ u.CertCn }}</span>
+                <a href="/certificates/{{ u.CertCn }}" class="btn btn-xs btn-success" title="Download .ovpn"><i class="fas fa-download"></i></a>
+              {% else %}
+                {% for cert in certificates %}{% if cert.Details.Name == u.Login %}<span class="badge badge-success">{{ cert.Details.Name }}</span>{% endif %}{% endfor %}
+              {% endif %}
+            </td>
+            <td class="text-right" style="white-space:nowrap">
+              <a href="/users/{{ u.Id }}" class="btn btn-xs btn-primary"><i class="fas fa-edit"></i></a>
+              <form action="/users/{{ u.Id }}/delete" method="post" style="display:inline" onsubmit="return confirm('{{ t("common.confirm_delete_user") }}');">
+                <button type="submit" class="btn btn-xs btn-danger"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if users | length == 0 %}
+          <tr><td colspan="9" class="text-center text-muted">{{ t("as.no_users") }}</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

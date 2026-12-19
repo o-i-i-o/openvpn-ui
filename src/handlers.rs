@@ -29,11 +29,11 @@ use crate::sysinfo;
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-async fn load_ctx(state: &AppState, headers: &HeaderMap, jar: &CookieJar) -> RequestCtx {
+pub(crate) async fn load_ctx(state: &AppState, headers: &HeaderMap, jar: &CookieJar) -> RequestCtx {
     RequestCtx::load(state, headers, jar, &state.sessions).await
 }
 
-fn settings_for_client(state: &AppState) -> (String, String) {
+pub(crate) fn settings_for_client(state: &AppState) -> (String, String) {
     let settings = state.settings();
     let network = if settings.mi_network.is_empty() {
         state.config.mi_network()
@@ -48,7 +48,7 @@ fn settings_for_client(state: &AppState) -> (String, String) {
     (network, address)
 }
 
-async fn current_settings(state: &AppState) -> Settings {
+pub(crate) async fn current_settings(state: &AppState) -> Settings {
     match db::get_settings(&state.db).await {
         Ok(Some(settings)) => {
             state.set_settings(settings.clone());
@@ -58,15 +58,15 @@ async fn current_settings(state: &AppState) -> Settings {
     }
 }
 
-fn validation_value(locale: &str, errors: Vec<(&'static str, &'static str, String)>) -> Value {
+pub(crate) fn validation_value(locale: &str, errors: Vec<(&'static str, &'static str, String)>) -> Value {
     validation_map(locale, errors).unwrap_or(Value::Null)
 }
 
-fn required_error(locale: &str) -> String {
+pub(crate) fn required_error(locale: &str) -> String {
     render::translation(locale, "validation.required")
 }
 
-fn email_valid(email: &str) -> bool {
+pub(crate) fn email_valid(email: &str) -> bool {
     match email.split_once('@') {
         Some((local, domain)) => {
             !local.is_empty()
@@ -78,11 +78,11 @@ fn email_valid(email: &str) -> bool {
     }
 }
 
-fn is_safe_name(name: &str) -> bool {
+pub(crate) fn is_safe_name(name: &str) -> bool {
     certs::validate_name(name)
 }
 
-async fn save_ov_config(state: &AppState, cfg: &OVConfig) -> anyhow::Result<()> {
+pub(crate) async fn save_ov_config(state: &AppState, cfg: &OVConfig) -> anyhow::Result<()> {
     if db::get_ov_config(&state.db).await?.is_some() {
         db::update_ov_config(&state.db, cfg).await
     } else {
@@ -90,7 +90,7 @@ async fn save_ov_config(state: &AppState, cfg: &OVConfig) -> anyhow::Result<()> 
     }
 }
 
-async fn save_client_config(state: &AppState, cfg: &OVClientConfig) -> anyhow::Result<()> {
+pub(crate) async fn save_client_config(state: &AppState, cfg: &OVClientConfig) -> anyhow::Result<()> {
     if db::get_client_config(&state.db).await?.is_some() {
         db::update_client_config(&state.db, cfg).await
     } else {
@@ -98,7 +98,7 @@ async fn save_client_config(state: &AppState, cfg: &OVClientConfig) -> anyhow::R
     }
 }
 
-async fn save_easyrsa_config(state: &AppState, cfg: &EasyRSAConfig) -> anyhow::Result<()> {
+pub(crate) async fn save_easyrsa_config(state: &AppState, cfg: &EasyRSAConfig) -> anyhow::Result<()> {
     if db::get_easyrsa_config(&state.db).await?.is_some() {
         db::update_easyrsa_config(&state.db, cfg).await
     } else {
@@ -115,7 +115,7 @@ fn save_text_file(path: &std::path::Path, text: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn signal_openvpn(state: &AppState) -> anyhow::Result<()> {
+pub(crate) async fn signal_openvpn(state: &AppState) -> anyhow::Result<()> {
     let (network, address) = settings_for_client(state);
     let client = mi::Client::new(network, address);
     client.signal("SIGTERM").await
@@ -194,7 +194,7 @@ pub async fn index(
     .await
 }
 
-fn read_dco_version(settings: &Settings) -> String {
+pub(crate) fn read_dco_version(settings: &Settings) -> String {
     let log_path = PathBuf::from(&settings.ov_config_path).join("log/openvpn.log");
     std::fs::read_to_string(log_path)
         .ok()
@@ -248,6 +248,14 @@ pub async fn login_post(
             if let Err(err) = db::update_user_last_login(&state.db, user.id).await {
                 tracing::warn!(%err, "unable to update last login time");
             }
+            db::log_activity(
+                &state.db,
+                "info",
+                "authentication",
+                login,
+                format!("User {} logged in", user.login),
+            )
+            .await;
             state.sessions.set_user(&ctx.token, Some(user.id));
             state
                 .sessions
@@ -909,7 +917,7 @@ pub async fn settings_post(
 // OpenVPN server configuration
 // ---------------------------------------------------------------------------
 
-fn apply_ov_config_form(cfg: &mut OVConfig, form: &std::collections::HashMap<String, String>) {
+pub(crate) fn apply_ov_config_form(cfg: &mut OVConfig, form: &std::collections::HashMap<String, String>) {
     macro_rules! set_str {
         ($field:ident, $key:expr) => {
             if let Some(value) = form.get($key) {
@@ -1149,7 +1157,7 @@ pub async fn ov_client_get(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    redirect(&ctx.token, "/users")
+    redirect(&ctx.token, "/connect-device")
 }
 
 pub async fn ov_client_post(
@@ -1178,7 +1186,7 @@ pub async fn ov_client_post(
         state
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string());
-        return redirect(&ctx.token, "/users");
+        return redirect(&ctx.token, "/connect-device");
     }
 
     if let Err(err) = save_client_config(state, &cfg).await {
@@ -1200,7 +1208,7 @@ pub async fn ov_client_post(
             ),
         }
     }
-    redirect(&ctx.token, "/users")
+    redirect(&ctx.token, "/connect-device")
 }
 
 pub async fn ov_client_edit(
@@ -1228,7 +1236,7 @@ pub async fn ov_client_edit(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    redirect(&ctx.token, "/users")
+    redirect(&ctx.token, "/connect-device")
 }
 
 // ---------------------------------------------------------------------------
@@ -1277,7 +1285,7 @@ pub async fn easyrsa_get(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    redirect(&ctx.token, "/certificates")
+    redirect(&ctx.token, "/certificate-management/ca")
 }
 
 pub async fn easyrsa_post(
@@ -1307,7 +1315,7 @@ pub async fn easyrsa_post(
             .sessions
             .push_flash(&ctx.token, "success", "flash.settings_updated", vec![]);
     }
-    redirect(&ctx.token, "/certificates")
+    redirect(&ctx.token, "/certificate-management/ca")
 }
 
 // ---------------------------------------------------------------------------
@@ -1449,7 +1457,7 @@ pub async fn certificates_get(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    render_certificates(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/ca")
 }
 
 pub async fn users_get(
@@ -1462,7 +1470,7 @@ pub async fn users_get(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    render_users(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/users")
 }
 
 pub async fn users_post(
@@ -1543,7 +1551,7 @@ pub async fn users_import(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_users(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/client-certificates")
 }
 
 pub async fn certificates_download(
@@ -1648,7 +1656,7 @@ pub async fn certificates_restart(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string());
     }
-    redirect(&ctx.token, "/ov/config")
+    redirect(&ctx.token, "/vpn-server/network")
 }
 
 pub async fn certificates_revoke(
@@ -1673,7 +1681,7 @@ pub async fn certificates_revoke(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_users(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/client-certificates")
 }
 
 pub async fn certificates_burn(
@@ -1698,7 +1706,7 @@ pub async fn certificates_burn(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_users(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/client-certificates")
 }
 
 pub async fn certificates_renew(
@@ -1723,7 +1731,7 @@ pub async fn certificates_renew(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_users(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/client-certificates")
 }
 
 fn pem_download(token: &str, filename: &str, data: Vec<u8>) -> Response {
@@ -1760,7 +1768,7 @@ pub async fn certificates_ca_generate(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/ca")
 }
 
 pub async fn certificates_ca_import(
@@ -1785,7 +1793,7 @@ pub async fn certificates_ca_import(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/ca")
 }
 
 pub async fn certificates_ca_download(
@@ -1822,7 +1830,7 @@ pub async fn certificates_server_generate(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/ca")
 }
 
 pub async fn certificates_server_download(
@@ -1864,7 +1872,7 @@ pub async fn certificates_admin_generate(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/web-server")
 }
 
 pub async fn certificates_admin_delete(
@@ -1885,7 +1893,7 @@ pub async fn certificates_admin_delete(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    redirect(&ctx.token, "/certificate-management/web-server")
 }
 
 pub async fn certificates_admin_download(
@@ -1923,7 +1931,7 @@ pub async fn certificates_import(
             "error",
             "invalid certificate purpose".to_string(),
         );
-        return redirect(&ctx.token, "/certificates");
+        return redirect(&ctx.token, "/certificate-management/ca");
     };
     let name = field_string(&form, "Name");
     let cert_pem = field_string(&form, "CertPem");
@@ -1936,10 +1944,10 @@ pub async fn certificates_import(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    if matches!(purpose, LeafPurpose::Client) {
-        redirect(&ctx.token, "/users")
-    } else {
-        redirect(&ctx.token, "/certificates")
+    match purpose {
+        LeafPurpose::Client => redirect(&ctx.token, "/certificate-management/client-certificates"),
+        LeafPurpose::Admin => redirect(&ctx.token, "/certificate-management/web-server"),
+        LeafPurpose::Server => redirect(&ctx.token, "/certificate-management/ca"),
     }
 }
 
@@ -1958,7 +1966,7 @@ pub async fn danger_get(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    redirect(&ctx.token, "/ov/config")
+    redirect(&ctx.token, "/advanced/config-editor")
 }
 
 pub async fn pki_delete(
@@ -1984,9 +1992,9 @@ pub async fn pki_delete(
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
     if name == "remove_pki" || name == "remove_all" {
-        redirect(&ctx.token, "/certificates")
+        redirect(&ctx.token, "/certificate-management/ca")
     } else {
-        redirect(&ctx.token, "/ov/config")
+        redirect(&ctx.token, "/vpn-server/network")
     }
 }
 
@@ -2011,7 +2019,7 @@ pub async fn pki_init(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    redirect(&ctx.token, "/certificates")
+    redirect(&ctx.token, "/certificate-management/ca")
 }
 
 pub async fn container_restart(
@@ -2036,7 +2044,7 @@ pub async fn container_restart(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    redirect(&ctx.token, "/ov/config")
+    redirect(&ctx.token, "/vpn-server/network")
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,39 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Activity Log") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="card card-default">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-history"></i> {{ t("as.activity_log") }}</h3>
+    <div class="card-tools"><a href="/status/activity" class="btn btn-sm btn-default"><i class="fas fa-sync-alt"></i> {{ t("cert.refresh") }}</a></div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr><th>{{ t("as.time") }}</th><th>{{ t("as.level") }}</th><th>{{ t("as.category") }}</th><th>{{ t("as.user") }}</th><th>{{ t("as.message") }}</th></tr>
+        </thead>
+        <tbody>
+          {% for entry in activity %}
+          <tr>
+            <td style="white-space:nowrap">{{ dateformat(entry.Timestamp, "2006-01-02 15:04:05") }}</td>
+            <td><span class="badge badge-{{ 'danger' if entry.Level == 'error' else ('warning' if entry.Level == 'warning' else 'info') }}">{{ entry.Level }}</span></td>
+            <td>{{ entry.Category }}</td>
+            <td>{{ entry.Username or "-" }}</td>
+            <td>{{ entry.Message }}</td>
+          </tr>
+          {% endfor %}
+          {% if activity | length == 0 %}
+          <tr><td colspan="5" class="text-center text-muted">{{ t("as.no_activity") }}</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

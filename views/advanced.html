@@ -1,0 +1,188 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Advanced") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="card card-primary card-outline card-outline-tabs">
+  <div class="card-header p-0 border-bottom-0">
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item"><a class="nav-link{% if tab == 'config-editor' %} active{% endif %}" href="/advanced/config-editor">{{ t("nav.config_editor") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'directives' %} active{% endif %}" href="/advanced/directives">{{ t("nav.openvpn_directives") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'web-service' %} active{% endif %}" href="/advanced/web-service-settings">{{ t("nav.web_service_settings") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'report' %} active{% endif %}" href="/advanced/report">{{ t("nav.tech_support_report") }}</a></li>
+    </ul>
+  </div>
+  <div class="card-body">
+
+  {% if tab == 'config-editor' %}
+    <p class="text-muted">{{ t("as.config_editor_hint") }}</p>
+    <form action="/advanced/config-editor" method="post">
+      <div class="form-group">
+        <textarea class="form-control" name="ServerConfig" rows="22" spellcheck="false" style="font-family:monospace">{{ server_conf }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+      <a href="/certificates/restart" class="btn btn-warning"><i class="fas fa-sync"></i> {{ t("Restart Server") }}</a>
+    </form>
+
+  {% elif tab == 'directives' %}
+    <p class="text-muted">{{ t("as.directives_hint") }}</p>
+    <form action="/advanced/directives" method="post">
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("OVConfigLogfile") }}</label>
+          <input type="text" class="form-control" name="OVConfigLogfile" value="{{ Settings.OVConfigLogfile }}">
+        </div>
+        <div class="form-group col-md-3">
+          <label>{{ t("OVConfigLogVerbose") }}</label>
+          <input type="number" class="form-control" name="OVConfigLogVerbose" value="{{ Settings.OVConfigLogVerbose }}">
+        </div>
+        <div class="form-group col-md-3">
+          <label>Status log version</label>
+          <input type="number" class="form-control" name="OVConfigStatusLogVersion" value="{{ Settings.OVConfigStatusLogVersion }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>{{ t("OVConfigStatusLog") }}</label>
+        <input type="text" class="form-control" name="OVConfigStatusLog" value="{{ Settings.OVConfigStatusLog }}">
+      </div>
+      <div class="form-group">
+        <label>Custom Option 1</label>
+        <textarea class="form-control" name="CustomOptOne" rows="3" style="font-family:monospace">{{ Settings.CustomOptOne }}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Custom Option 2</label>
+        <textarea class="form-control" name="CustomOptTwo" rows="3" style="font-family:monospace">{{ Settings.CustomOptTwo }}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Custom Option 3</label>
+        <textarea class="form-control" name="CustomOptThree" rows="3" style="font-family:monospace">{{ Settings.CustomOptThree }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'web-service' %}
+    <p class="text-muted">{{ t("as.web_service_hint") }}</p>
+    <form action="/advanced/web-service-settings" method="post">
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("Management interface address") }}</label>
+          <input type="text" class="form-control" name="MIAddress" value="{{ BeeSettings.MIAddress }}" placeholder="openvpn:2080">
+        </div>
+        <div class="form-group col-md-6">
+          <label>{{ t("Management interface protocol") }}</label>
+          <input type="text" class="form-control" name="MINetwork" value="{{ BeeSettings.MINetwork }}" placeholder="tcp">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("OpenVPN ConfigPath") }}</label>
+          <input type="text" class="form-control" name="OVConfigPath" value="{{ BeeSettings.OVConfigPath }}">
+        </div>
+        <div class="form-group col-md-6">
+          <label>EasyRSA Path</label>
+          <input type="text" class="form-control" name="EasyRSAPath" value="{{ BeeSettings.EasyRSAPath }}">
+        </div>
+      </div>
+      <hr>
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("as.admin_https_port") }}</label>
+          <input type="number" class="form-control" name="admin_ui.https.port" value="{{ config['admin_ui.https.port'] or '943' }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("as.client_https_port") }}</label>
+          <input type="number" class="form-control" name="cs.https.port" value="{{ config['cs.https.port'] or '443' }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("as.web_ui_theme") }}</label>
+          <select class="form-control" name="web.ui.theme">
+            <option value="blue" {% if config["web.ui.theme"] == "blue" or not config["web.ui.theme"] %}selected{% endif %}>blue</option>
+            <option value="black" {% if config["web.ui.theme"] == "black" %}selected{% endif %}>black</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>{{ t("as.web_ui_title") }}</label>
+        <input type="text" class="form-control" name="web.ui.title" value="{{ config['web.ui.title'] or 'OpenVPN Access Server' }}">
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'report' %}
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card card-default">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-info-circle"></i> {{ t("as.server_info") }}</h3></div>
+          <div class="card-body p-0">
+            <table class="table table-striped mb-0">
+              <tbody>
+                <tr><th>{{ t("as.openvpn_version") }}</th><td>{{ ovversion.OpenVPN or "N/A" }} / mgmt {{ ovversion.Management or "-" }}</td></tr>
+                <tr><th>{{ t("as.operating_system") }}</th><td>{{ sysinfo.Os }} / {{ sysinfo.Arch }}</td></tr>
+                <tr><th>{{ t("CPU count:") }}</th><td>{{ sysinfo.CpuCount }}</td></tr>
+                <tr><th>{{ t("as.os_uptime") }}</th><td>{{ sysinfo.UptimeS }}</td></tr>
+                <tr><th>{{ t("as.server_time") }}</th><td>{{ dateformat(sysinfo.CurrentTime, "2006-01-02 15:04:05") }}</td></tr>
+                <tr><th>{{ t("Memory") }}</th><td>{{ printmb(sysinfo.Memory.Used) }} / {{ printmb(sysinfo.Memory.Total) }} MB</td></tr>
+                <tr><th>{{ t("Swap") }}</th><td>{{ printmb(sysinfo.Swap.Used) }} / {{ printmb(sysinfo.Swap.Total) }} MB</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card card-default">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-certificate"></i> {{ t("as.pki_configuration") }}</h3></div>
+          <div class="card-body p-0">
+            <table class="table table-striped mb-0">
+              <tbody>
+                <tr><th>{{ t("cert.ca_expire_days") }}</th><td>{{ EasyRSA.EasyRSACaExpire }}</td></tr>
+                <tr><th>{{ t("cert.expire_days") }}</th><td>{{ EasyRSA.EasyRSACertExpire }}</td></tr>
+                <tr><th>{{ t("cert.crl_days") }}</th><td>{{ EasyRSA.EasyRSACrlDays }}</td></tr>
+                <tr><th>{{ t("cert.country_label") }}</th><td>{{ EasyRSA.EasyRSAReqCountry }} / {{ EasyRSA.EasyRSAReqOrg }}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card card-default">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-sliders-h"></i> {{ t("as.configuration") }}</h3></div>
+          <div class="card-body p-0" style="max-height:360px;overflow:auto">
+            <table class="table table-sm table-striped mb-0">
+              <thead><tr><th>Key</th><th>Value</th></tr></thead>
+              <tbody>
+                {% for item in config_items %}
+                <tr><td><code>{{ item.Key }}</code></td><td>{{ item.Value }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card card-default">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-file-alt"></i> {{ t("as.recent_log") }}</h3></div>
+          <div class="card-body p-0">
+            <pre class="mb-0 p-2" style="max-height:240px;overflow:auto;font-size:12px">{% for line in logs %}{{ line }}
+{% endfor %}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card card-default">
+      <div class="card-header"><h3 class="card-title"><i class="fas fa-history"></i> {{ t("as.recent_activity") }}</h3></div>
+      <div class="card-body p-0">
+        <table class="table table-sm table-striped mb-0">
+          <thead><tr><th>{{ t("as.time") }}</th><th>{{ t("as.level") }}</th><th>{{ t("as.category") }}</th><th>{{ t("as.user") }}</th><th>{{ t("as.message") }}</th></tr></thead>
+          <tbody>
+            {% for entry in activity %}
+            <tr><td>{{ dateformat(entry.Timestamp, "2006-01-02 15:04:05") }}</td><td>{{ entry.Level }}</td><td>{{ entry.Category }}</td><td>{{ entry.Username }}</td><td>{{ entry.Message }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  </div>
+</div>
+{% endblock %}

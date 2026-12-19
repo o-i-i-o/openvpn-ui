@@ -162,7 +162,13 @@ pub async fn authenticate(
     login: &str,
     password: &str,
 ) -> Result<User> {
-    let auth_type = state.config.auth_type();
+    let auth_type = crate::db::get_config_value(
+        &state.db,
+        "auth.module.type",
+        &state.config.auth_type(),
+    )
+    .await
+    .to_ascii_lowercase();
     if auth_type == "ldap" {
         authenticate_ldap(state, login, password).await
     } else {
@@ -200,11 +206,21 @@ async fn authenticate_ldap(
 ) -> Result<User> {
     use ldap3::{LdapConnAsync, LdapConnSettings};
 
-    let address = state
-        .config
-        .ldap_address()
-        .ok_or_else(|| anyhow!("LDAP address is not configured"))?;
-    let transport = state.config.ldap_transport();
+    let address = crate::db::get_config_value(
+        &state.db,
+        "auth.ldap.address",
+        &state.config.ldap_address().unwrap_or_default(),
+    )
+    .await;
+    if address.is_empty() {
+        return Err(anyhow!("LDAP address is not configured"));
+    }
+    let transport = crate::db::get_config_value(
+        &state.db,
+        "auth.ldap.transport",
+        &state.config.ldap_transport(),
+    )
+    .await;
     let scheme = if transport == "tls" { "ldaps" } else { "ldap" };
     let url = format!("{scheme}://{address}");
 
@@ -212,7 +228,13 @@ async fn authenticate_ldap(
     if transport == "starttls" {
         settings = settings.set_starttls(true);
     }
-    if state.config.ldap_insecure() {
+    let insecure = crate::db::get_config_value(
+        &state.db,
+        "auth.ldap.insecure",
+        if state.config.ldap_insecure() { "true" } else { "false" },
+    )
+    .await;
+    if insecure == "true" {
         settings = settings.set_no_tls_verify(true);
     }
 
@@ -221,7 +243,12 @@ async fn authenticate_ldap(
         .map_err(|e| anyhow!("LDAP connection failed: {e}"))?;
     ldap3::drive!(conn);
 
-    let bind_template = state.config.ldap_bind_dn().unwrap_or_default();
+    let bind_template = crate::db::get_config_value(
+        &state.db,
+        "auth.ldap.bind_dn",
+        &state.config.ldap_bind_dn().unwrap_or_default(),
+    )
+    .await;
     let bind_dn = if bind_template.contains("%s") {
         bind_template.replacen("%s", login, 1)
     } else {

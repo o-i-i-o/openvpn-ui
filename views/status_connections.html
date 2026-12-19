@@ -1,0 +1,104 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Active Connections") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="row">
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-info">
+      <div class="inner"><h3>{{ ovstats.NClients }}</h3><p>{{ t("as.connected_clients") }}</p></div>
+      <div class="icon"><i class="fas fa-users"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-primary">
+      <div class="inner"><h3>{{ printmb(ovstats.BytesIn) }} MB</h3><p>{{ t("as.traffic_in") }}</p></div>
+      <div class="icon"><i class="fas fa-arrow-down"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box bg-success">
+      <div class="inner"><h3>{{ printmb(ovstats.BytesOut) }} MB</h3><p>{{ t("as.traffic_out") }}</p></div>
+      <div class="icon"><i class="fas fa-arrow-up"></i></div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-6">
+    <div class="small-box {{ 'bg-success' if online else 'bg-danger' }}">
+      <div class="inner"><h3>{{ t("as.online") if online else t("as.offline") }}</h3><p>{{ t("as.vpn_server") }}</p></div>
+      <div class="icon"><i class="fas fa-server"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-default">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-plug"></i> {{ t("as.active_connections") }}</h3>
+    <div class="card-tools"><a href="/status/connections" class="btn btn-sm btn-default"><i class="fas fa-sync-alt"></i> {{ t("cert.refresh") }}</a></div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>{{ t("Common Name") }}</th>
+            <th>{{ t("Username") }}</th>
+            <th>{{ t("Real Address") }}</th>
+            <th>{{ t("Virtual Address") }}</th>
+            <th>{{ t("KB Received") }}</th>
+            <th>{{ t("KB Sent") }}</th>
+            <th>{{ t("Connected Since") }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% if ovstatus and ovstatus.ClientList %}
+          {% for client in ovstatus.ClientList %}
+          <tr>
+            <td><strong>{{ client.CommonName }}</strong></td>
+            <td>{{ client.Username if client.Username else "-" }}</td>
+            <td>{{ client.RealAddress }}</td>
+            <td><span class="badge bg-success">{{ client.VirtualAddress }}</span></td>
+            <td class="text-right">{{ printkb(client.BytesReceived) }}</td>
+            <td class="text-right">{{ printkb(client.BytesSent) }}</td>
+            <td>{{ client.ConnectedSince }}</td>
+            <td class="text-right">
+              <form action="/status/connections/kill" method="post" style="display:inline" onsubmit="return confirm('{{ t("as.disconnect_confirm") }}');">
+                <input type="hidden" name="cname" value="{{ client.CommonName }}">
+                <button type="submit" class="btn btn-xs btn-danger"><i class="fas fa-ban"></i> {{ t("Disconnect") }}</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted">{{ t("as.no_connections") }}</td></tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card card-default">
+  <div class="card-header"><h3 class="card-title"><i class="fas fa-route"></i> {{ t("as.routing_table") }}</h3></div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped mb-0">
+        <thead><tr><th>{{ t("Virtual Address") }}</th><th>{{ t("Common Name") }}</th><th>{{ t("Real Address") }}</th></tr></thead>
+        <tbody>
+        {% if ovstatus and ovstatus.RoutingTable %}
+          {% for route in ovstatus.RoutingTable %}
+          <tr><td>{{ route.VirtualAddress }}</td><td>{{ route.CommonName }}</td><td>{{ route.RealAddress }}</td></tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="3" class="text-center text-muted">{{ t("as.no_routes") }}</td></tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

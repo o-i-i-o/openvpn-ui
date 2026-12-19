@@ -1,0 +1,64 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Connection Policies") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="card card-default">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-file-contract"></i> {{ t("Connection Policies") }}</h3>
+    <div class="card-tools">
+      <a href="/connection-policies/new" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> {{ t("as.new_policy") }}</a>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead>
+          <tr>
+            <th>{{ t("Name") }}</th>
+            <th>{{ t("as.description") }}</th>
+            <th>{{ t("as.allow_access") }}</th>
+            <th>{{ t("as.deny_access") }}</th>
+            <th>{{ t("as.redirect_internet") }}</th>
+            <th>{{ t("as.dns_servers") }}</th>
+            <th>{{ t("as.interclient") }}</th>
+            <th>{{ t("as.users") }}</th>
+            <th class="text-right">{{ t("Actions") }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in policies %}
+          <tr>
+            <td><a href="/connection-policies/{{ p.Id }}"><strong>{{ p.Name }}</strong></a></td>
+            <td>{{ p.Description }}</td>
+            <td>{{ p.AllowAccess or "-" }}</td>
+            <td>{{ p.DenyAccess or "-" }}</td>
+            <td>{% if p.RedirectInternet %}<span class="badge badge-success">{{ t("as.yes") }}</span>{% else %}<span class="badge badge-secondary">{{ t("as.no") }}</span>{% endif %}</td>
+            <td>{{ p.DnsServers or "-" }}</td>
+            <td>{% if p.Interclient %}<span class="badge badge-success">{{ t("as.yes") }}</span>{% else %}<span class="badge badge-secondary">{{ t("as.no") }}</span>{% endif %}</td>
+            <td>
+              {% set ns = namespace(count=0) %}
+              {% for u in users %}{% if u.PolicyId == p.Id %}{% set ns.count = ns.count + 1 %}{% endif %}{% endfor %}
+              <span class="badge badge-info">{{ ns.count }}</span>
+            </td>
+            <td class="text-right" style="white-space:nowrap">
+              <a href="/connection-policies/{{ p.Id }}" class="btn btn-xs btn-primary"><i class="fas fa-edit"></i></a>
+              <form action="/connection-policies/{{ p.Id }}/delete" method="post" style="display:inline" onsubmit="return confirm('{{ t("as.delete_policy_confirm") }}');">
+                <button type="submit" class="btn btn-xs btn-danger"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if policies | length == 0 %}
+          <tr><td colspan="9" class="text-center text-muted">{{ t("as.no_policies") }}</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

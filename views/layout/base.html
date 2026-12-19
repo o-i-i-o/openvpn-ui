@@ -4,52 +4,216 @@
     {% include "common/header.html" %}
     {% block head %}{% endblock %}
   </head>
-  <body class="hold-transition layout-top-nav">
+  {% set rp = RouterPattern or "" %}
+  <body class="hold-transition sidebar-mini layout-fixed">
   <div class="wrapper">
-      <nav class="main-header navbar navbar-expand-md navbar-white navbar-light">
-        <div class="container">
-            <a href="/" class="navbar-brand">
-              <img src="/static/img/openvpn-win.svg" alt="{{ t("OpenVPN UI Logo") }}" class="brand-image img-circle elevation-3" style="opacity: .8">
-              <span class="brand-text font-weight-light"><b>{{ t("OpenVPN") }}</b> {{ t("UI") }}</span></a>
-              <button class="navbar-toggler order-1" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="{{ t("Toggle navigation") }}">
-                <span class="navbar-toggler-icon"></span>
-              </button>
+    <!-- Navbar -->
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+          <a href="/status" class="nav-link">{{ t("nav.admin_ui") }}</a>
+        </li>
+      </ul>
+      <ul class="navbar-nav ml-auto">
+        <li class="nav-item dropdown">
+          <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" title="{{ t('nav.language') }}">
+            <i class="fas fa-globe"></i> {{ locale }}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-right">
+            {% for l in locales %}
+            <li><a class="dropdown-item{% if l.code == locale %} active{% endif %}" href="/language/{{ l.code }}">{{ l.label }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        <li class="nav-item">
+          <div class="custom-control custom-switch mt-2 mr-2">
+            <input type="checkbox" class="custom-control-input" id="checkbox">
+            <label class="custom-control-label" for="checkbox" id="theme-label">{{ t('common.light') }}</label>
+          </div>
+        </li>
+        <li class="nav-item dropdown">
+          <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">
+            <img src="/static/img/person.png" class="user-image img-circle elevation-1" style="width:24px;height:24px;" alt="{{ t("User Image") }}">
+            <span class="d-none d-md-inline">{{ Userinfo.Name }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-right">
+            <li class="user-header bg-primary">
+              <img src="/static/img/person.png" class="img-circle elevation-2" alt="{{ t("User Image") }}">
+              <p>
+                {{ Userinfo.Name }}
+                <small>{{ t("Created on") }} {{ Userinfo.Created[:10] }}</small>
+              </p>
+            </li>
+            <li class="user-footer">
+              <a href="/profile" class="btn btn-default btn-flat">{{ t("Profile Configuration") }}</a>
+              <a href="/logout" class="btn btn-default btn-flat float-right">{{ t("Sign out") }}</a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </nav>
 
-          <div class="collapse navbar-collapse pull-left" id="navbarCollapse">
-            {% include "common/header-top-menu.html" %}
-          </div>
-          <div class="navbar-custom-menu">
-            <ul class="nav navbar-nav">
-              {% include "common/header-account-menu.html" %}
-              <li class="nav-item dropdown">
-                <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" title="{{ t('nav.language') }}">
-                  <i class="fas fa-globe"></i> {{ locale }}
-                </a>
-                <ul class="dropdown-menu dropdown-menu-right">
-                  {% for l in locales %}
-                  <li><a class="dropdown-item{% if l.code == locale %} active{% endif %}" href="/language/{{ l.code }}">{{ l.label }}</a></li>
-                  {% endfor %}
-                </ul>
-              </li>
-              <li class="nav-item">
-                <div class="custom-control custom-switch mt-2">
-                  <input type="checkbox" class="custom-control-input" id="checkbox">
-                  <label class="custom-control-label" for="checkbox" id="theme-label">{{ t('common.light') }}</label>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
+    <!-- Main Sidebar Container -->
+    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+      <a href="/status" class="brand-link">
+        <img src="/static/img/openvpn-win.svg" alt="{{ t("OpenVPN UI Logo") }}" class="brand-image img-circle elevation-3" style="opacity: .8">
+        <span class="brand-text font-weight-light"><b>{{ t("OpenVPN") }}</b> {{ t("nav.as_ui") }}</span>
+      </a>
+
+      <div class="sidebar">
+        <nav class="mt-2">
+          <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+            <li class="nav-item{% if rp == '/status' or rp == '/status/connections' or rp == '/status/activity' %} menu-open{% endif %}">
+              <a href="#" class="nav-link{% if rp == '/status' or rp == '/status/connections' or rp == '/status/activity' %} active{% endif %}">
+                <i class="nav-icon fas fa-tachometer-alt"></i>
+                <p>{{ t("nav.status") }}<i class="right fas fa-angle-left"></i></p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a href="/status" class="nav-link{% if rp == '/status' %} active{% endif %}">
+                    <i class="far fa-circle nav-icon"></i><p>{{ t("nav.status_overview") }}</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/status/connections" class="nav-link{% if rp == '/status/connections' %} active{% endif %}">
+                    <i class="far fa-circle nav-icon"></i><p>{{ t("nav.active_connections") }}</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/status/activity" class="nav-link{% if rp == '/status/activity' %} active{% endif %}">
+                    <i class="far fa-circle nav-icon"></i><p>{{ t("nav.activity_log") }}</p>
+                  </a>
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item{% if rp == '/vpn-server/network' or rp == '/vpn-server/subnets' or rp == '/vpn-server/security' or rp == '/vpn-server/dco' or rp == '/vpn-server/advanced' %} menu-open{% endif %}">
+              <a href="#" class="nav-link{% if rp == '/vpn-server/network' or rp == '/vpn-server/subnets' or rp == '/vpn-server/security' or rp == '/vpn-server/dco' or rp == '/vpn-server/advanced' %} active{% endif %}">
+                <i class="nav-icon fas fa-server"></i>
+                <p>{{ t("nav.vpn_server") }}<i class="right fas fa-angle-left"></i></p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item"><a href="/vpn-server/network" class="nav-link{% if rp == '/vpn-server/network' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.network_settings") }}</p></a></li>
+                <li class="nav-item"><a href="/vpn-server/subnets" class="nav-link{% if rp == '/vpn-server/subnets' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.subnets") }}</p></a></li>
+                <li class="nav-item"><a href="/vpn-server/security" class="nav-link{% if rp == '/vpn-server/security' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.security_encryption") }}</p></a></li>
+                <li class="nav-item"><a href="/vpn-server/dco" class="nav-link{% if rp == '/vpn-server/dco' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.data_channel_offload") }}</p></a></li>
+                <li class="nav-item"><a href="/vpn-server/advanced" class="nav-link{% if rp == '/vpn-server/advanced' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.advanced") }}</p></a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item">
+              <a href="/connect-device" class="nav-link{% if rp == '/connect-device' %} active{% endif %}">
+                <i class="nav-icon fas fa-laptop"></i><p>{{ t("nav.connect_device") }}</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="/users" class="nav-link{% if rp == '/users' or rp == '/users/new' or rp[:7] == '/users/' %} active{% endif %}">
+                <i class="nav-icon fas fa-users"></i><p>{{ t("nav.users") }}</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="/groups" class="nav-link{% if rp == '/groups' or rp[:8] == '/groups/' %} active{% endif %}">
+                <i class="nav-icon fas fa-user-friends"></i><p>{{ t("nav.groups") }}</p>
+              </a>
+            </li>
+
+            <li class="nav-item{% if rp[:17] == '/access-controls' %} menu-open{% endif %}">
+              <a href="#" class="nav-link{% if rp[:17] == '/access-controls' %} active{% endif %}">
+                <i class="nav-icon fas fa-shield-alt"></i>
+                <p>{{ t("nav.access_controls") }}<i class="right fas fa-angle-left"></i></p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item"><a href="/access-controls/access-rules" class="nav-link{% if rp == '/access-controls/access-rules' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.access_rules") }}</p></a></li>
+                <li class="nav-item"><a href="/access-controls/global-rules" class="nav-link{% if rp == '/access-controls/global-rules' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.global_rules") }}</p></a></li>
+                <li class="nav-item"><a href="/access-controls/intergroup" class="nav-link{% if rp == '/access-controls/intergroup' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.intergroup") }}</p></a></li>
+                <li class="nav-item"><a href="/access-controls/internet-dns" class="nav-link{% if rp == '/access-controls/internet-dns' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.internet_dns") }}</p></a></li>
+                <li class="nav-item"><a href="/access-controls/interclient" class="nav-link{% if rp == '/access-controls/interclient' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.interclient") }}</p></a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item">
+              <a href="/connection-policies" class="nav-link{% if rp == '/connection-policies' or rp[:20] == '/connection-policies' %} active{% endif %}">
+                <i class="nav-icon fas fa-file-contract"></i><p>{{ t("nav.connection_policies") }}</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="/authentication" class="nav-link{% if rp == '/authentication' %} active{% endif %}">
+                <i class="nav-icon fas fa-key"></i><p>{{ t("nav.authentication") }}</p>
+              </a>
+            </li>
+
+            <li class="nav-item{% if rp[:22] == '/certificate-management' %} menu-open{% endif %}">
+              <a href="#" class="nav-link{% if rp[:22] == '/certificate-management' %} active{% endif %}">
+                <i class="nav-icon fas fa-certificate"></i>
+                <p>{{ t("nav.certificate_management") }}<i class="right fas fa-angle-left"></i></p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item"><a href="/certificate-management/web-server" class="nav-link{% if rp == '/certificate-management/web-server' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.web_server_cert") }}</p></a></li>
+                <li class="nav-item"><a href="/certificate-management/ca" class="nav-link{% if rp == '/certificate-management/ca' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.server_ca") }}</p></a></li>
+                <li class="nav-item"><a href="/certificate-management/client-certificates" class="nav-link{% if rp == '/certificate-management/client-certificates' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.client_certs") }}</p></a></li>
+              </ul>
+            </li>
+
+            <li class="nav-item{% if rp[:9] == '/advanced' %} menu-open{% endif %}">
+              <a href="#" class="nav-link{% if rp[:9] == '/advanced' %} active{% endif %}">
+                <i class="nav-icon fas fa-cogs"></i>
+                <p>{{ t("nav.advanced_tools") }}<i class="right fas fa-angle-left"></i></p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item"><a href="/advanced/config-editor" class="nav-link{% if rp == '/advanced/config-editor' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.config_editor") }}</p></a></li>
+                <li class="nav-item"><a href="/advanced/directives" class="nav-link{% if rp == '/advanced/directives' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.openvpn_directives") }}</p></a></li>
+                <li class="nav-item"><a href="/advanced/web-service-settings" class="nav-link{% if rp == '/advanced/web-service-settings' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.web_service_settings") }}</p></a></li>
+                <li class="nav-item"><a href="/advanced/report" class="nav-link{% if rp == '/advanced/report' %} active{% endif %}"><i class="far fa-circle nav-icon"></i><p>{{ t("nav.tech_support_report") }}</p></a></li>
+              </ul>
+            </li>
+
+            <li class="nav-header">{{ t("nav.system") }}</li>
+            <li class="nav-item">
+              <a href="/logs" class="nav-link{% if rp == '/logs' %} active{% endif %}">
+                <i class="nav-icon fas fa-file-alt"></i><p>{{ t("nav.logs") }}</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/profile" class="nav-link{% if rp == '/profile' %} active{% endif %}">
+                <i class="nav-icon fas fa-user"></i><p>{{ t("Profile Configuration") }}</p>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
 
     <div class="content-wrapper">
-      <div class="container">
-        {% include "common/header-top-navigation.html" %}
-        <section class="content">
-          {% block body %}{% endblock %}
-        </section>
+      <div class="content-header">
+        <div class="container-fluid">
+          <div class="row mb-2">
+            <div class="col-sm-6">
+              <h1 class="m-0">{{ breadcrumbs.Title }}</h1>
+            </div>
+            <div class="col-sm-6">
+              <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="/status">{{ t("nav.admin_ui") }}</a></li>
+                {% if breadcrumbs.Title %}
+                <li class="breadcrumb-item active">{{ breadcrumbs.Title }}</li>
+                {% endif %}
+              </ol>
+            </div>
+          </div>
+        </div>
       </div>
+      <section class="content">
+        <div class="container-fluid">
+          {% block body %}{% endblock %}
+        </div>
+      </section>
     </div>
+
     {% include "common/footer.html" %}
   </div>
 

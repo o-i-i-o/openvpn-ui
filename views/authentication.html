@@ -1,0 +1,123 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Authentication") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="card card-primary card-outline card-outline-tabs">
+  <div class="card-header p-0 border-bottom-0">
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item"><a class="nav-link{% if tab == 'general' %} active{% endif %}" href="/authentication?tab=general">{{ t("as.general_settings") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'local' %} active{% endif %}" href="/authentication?tab=local">{{ t("as.local_auth") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'ldap' %} active{% endif %}" href="/authentication?tab=ldap">LDAP</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'radius' %} active{% endif %}" href="/authentication?tab=radius">RADIUS</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'saml' %} active{% endif %}" href="/authentication?tab=saml">SAML</a></li>
+    </ul>
+  </div>
+  <div class="card-body">
+
+  {% if tab == 'general' %}
+    <form action="/authentication" method="post">
+      <input type="hidden" name="Tab" value="general">
+      <div class="form-group">
+        <label>{{ t("as.auth_module") }}</label>
+        <select class="form-control" name="auth.module.type">
+          <option value="local" {% if config["auth.module.type"] == "local" or not config["auth.module.type"] %}selected{% endif %}>{{ t("as.local_auth") }}</option>
+          <option value="ldap" {% if config["auth.module.type"] == "ldap" %}selected{% endif %}>LDAP</option>
+          <option value="radius" {% if config["auth.module.type"] == "radius" %}selected{% endif %}>RADIUS</option>
+          <option value="saml" {% if config["auth.module.type"] == "saml" %}selected{% endif %}>SAML</option>
+        </select>
+        <small class="text-muted">{{ t("as.auth_module_hint") }}</small>
+      </div>
+      <div class="custom-control custom-switch mb-2">
+        <input type="checkbox" class="custom-control-input" id="mfa-require" name="auth.mfa.require" {% if config["auth.mfa.require"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="mfa-require">{{ t("as.mfa_require") }}</label>
+      </div>
+      <div class="custom-control custom-switch mb-3">
+        <input type="checkbox" class="custom-control-input" id="allow-autologin" name="auth.local.allow_autologin" {% if config["auth.local.allow_autologin"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="allow-autologin">{{ t("as.allow_autologin") }}</label>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'local' %}
+    <p class="text-muted">{{ t("as.local_auth_hint") }}</p>
+    <form action="/authentication" method="post">
+      <input type="hidden" name="Tab" value="local">
+      <div class="custom-control custom-switch mb-3">
+        <input type="checkbox" class="custom-control-input" id="local-autologin" name="auth.local.allow_autologin" {% if config["auth.local.allow_autologin"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="local-autologin">{{ t("as.allow_autologin") }}</label>
+      </div>
+      <a href="/users" class="btn btn-default"><i class="fas fa-users"></i> {{ t("Users") }}</a>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'ldap' %}
+    <p class="text-muted">{{ t("as.ldap_hint") }}</p>
+    <form action="/authentication" method="post">
+      <input type="hidden" name="Tab" value="ldap">
+      <div class="form-group">
+        <label>{{ t("as.ldap_address") }}</label>
+        <input type="text" class="form-control" name="auth.ldap.address" value="{{ config['auth.ldap.address'] }}" placeholder="ldap.example.com:389">
+      </div>
+      <div class="form-group">
+        <label>{{ t("as.ldap_bind_dn") }}</label>
+        <input type="text" class="form-control" name="auth.ldap.bind_dn" value="{{ config['auth.ldap.bind_dn'] }}" placeholder="cn=%s,ou=users,dc=example,dc=com">
+        <small class="text-muted">%s {{ t("as.replaced_by_login") }}</small>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("as.ldap_transport") }}</label>
+          <select class="form-control" name="auth.ldap.transport">
+            <option value="plain" {% if config["auth.ldap.transport"] == "plain" or not config["auth.ldap.transport"] %}selected{% endif %}>plain</option>
+            <option value="starttls" {% if config["auth.ldap.transport"] == "starttls" %}selected{% endif %}>starttls</option>
+            <option value="tls" {% if config["auth.ldap.transport"] == "tls" %}selected{% endif %}>tls</option>
+          </select>
+        </div>
+        <div class="form-group col-md-6 d-flex align-items-center">
+          <div class="custom-control custom-checkbox mt-3">
+            <input type="checkbox" class="custom-control-input" id="ldap-insecure" name="auth.ldap.insecure" {% if config["auth.ldap.insecure"] == "true" %}checked{% endif %}>
+            <label class="custom-control-label" for="ldap-insecure">{{ t("as.ldap_insecure") }}</label>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'radius' %}
+    <p class="text-muted">{{ t("as.radius_hint") }}</p>
+    <form action="/authentication" method="post">
+      <input type="hidden" name="Tab" value="radius">
+      <div class="form-group">
+        <label>{{ t("as.radius_server") }}</label>
+        <input type="text" class="form-control" name="auth.radius.server" value="{{ config['auth.radius.server'] }}" placeholder="radius.example.com:1812">
+      </div>
+      <div class="form-group">
+        <label>{{ t("as.radius_secret") }}</label>
+        <input type="password" class="form-control" name="auth.radius.secret" value="{{ config['auth.radius.secret'] }}">
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'saml' %}
+    <p class="text-muted">{{ t("as.saml_hint") }}</p>
+    <form action="/authentication" method="post">
+      <input type="hidden" name="Tab" value="saml">
+      <div class="form-group">
+        <label>{{ t("as.saml_idp_url") }}</label>
+        <input type="text" class="form-control" name="auth.saml.idp_url" value="{{ config['auth.saml.idp_url'] }}" placeholder="https://idp.example.com/metadata">
+      </div>
+      <div class="form-group">
+        <label>{{ t("as.saml_entity_id") }}</label>
+        <input type="text" class="form-control" name="auth.saml.entity_id" value="{{ config['auth.saml.entity_id'] or 'openvpn-ui' }}">
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+  {% endif %}
+
+  </div>
+</div>
+{% endblock %}

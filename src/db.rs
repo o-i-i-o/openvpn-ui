@@ -10,9 +10,13 @@ use chrono::Utc;
 use sqlx::sqlite::SqliteRow;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use sqlx::{Row, SqlitePool};
+use std::collections::HashMap;
 use std::str::FromStr;
 
-use crate::models::{EasyRSAConfig, OVClientConfig, OVConfig, Settings, User};
+use crate::models::{
+    AccessRule, ActivityEntry, ConfigItem, ConnectionPolicy, EasyRSAConfig, Group, OVClientConfig,
+    OVConfig, Settings, User,
+};
 
 pub fn now_string() -> String {
     Utc::now().format("%Y-%m-%d %H:%M:%S%.6f+00:00").to_string()
@@ -173,6 +177,61 @@ async fn init_schema(pool: &SqlitePool) -> Result<()> {
             easy_r_s_a_cert_renew INTEGER DEFAULT 30,
             easy_r_s_a_crl_days INTEGER DEFAULT 180
         )"#,
+        r#"CREATE TABLE IF NOT EXISTS groups (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT UNIQUE,
+            description TEXT,
+            admin INTEGER DEFAULT 0,
+            locked INTEGER DEFAULT 0,
+            created DATETIME,
+            updated DATETIME
+        )"#,
+        r#"CREATE TABLE IF NOT EXISTS access_rules (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            description TEXT,
+            scope TEXT DEFAULT 'group_user',
+            rule_type TEXT DEFAULT 'allow',
+            source_type TEXT DEFAULT 'all',
+            source_value TEXT,
+            target_type TEXT DEFAULT 'subnet',
+            target_value TEXT,
+            service TEXT DEFAULT 'all',
+            port_range TEXT,
+            enabled INTEGER DEFAULT 1,
+            priority INTEGER DEFAULT 100,
+            created DATETIME,
+            updated DATETIME
+        )"#,
+        r#"CREATE TABLE IF NOT EXISTS connection_policies (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            description TEXT,
+            allow_access TEXT,
+            deny_access TEXT,
+            redirect_internet INTEGER DEFAULT 1,
+            dns_servers TEXT,
+            interclient INTEGER DEFAULT 0,
+            created DATETIME,
+            updated DATETIME
+        )"#,
+        r#"CREATE TABLE IF NOT EXISTS config_items (
+            key TEXT PRIMARY KEY,
+            value TEXT,
+            category TEXT,
+            label TEXT,
+            description TEXT,
+            value_type TEXT DEFAULT 'string',
+            updated DATETIME
+        )"#,
+        r#"CREATE TABLE IF NOT EXISTS activity_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp DATETIME,
+            level TEXT,
+            category TEXT,
+            username TEXT,
+            message TEXT
+        )"#,
     ];
 
     for statement in statements {
@@ -180,6 +239,272 @@ async fn init_schema(pool: &SqlitePool) -> Result<()> {
             .execute(pool)
             .await
             .with_context(|| format!("failed to initialize schema: {statement}"))?;
+    }
+
+    // In-place upgrade for databases created before the Access Server style
+    // user attributes were introduced.
+    let user_migrations = [
+        "ALTER TABLE user ADD COLUMN mfa_enabled INTEGER DEFAULT 0",
+        "ALTER TABLE user ADD COLUMN autologin INTEGER DEFAULT 0",
+        "ALTER TABLE user ADD COLUMN group_id INTEGER DEFAULT 0",
+        "ALTER TABLE user ADD COLUMN policy_id INTEGER DEFAULT 0",
+        "ALTER TABLE user ADD COLUMN description TEXT DEFAULT ''",
+        "ALTER TABLE user ADD COLUMN locked INTEGER DEFAULT 0",
+        "ALTER TABLE user ADD COLUMN mfa_secret TEXT DEFAULT ''",
+        "ALTER TABLE user ADD COLUMN cert_cn TEXT DEFAULT ''",
+    ];
+    for statement in user_migrations {
+        let _ = sqlx::query(statement).execute(pool).await;
+    }
+
+    seed_config(pool).await?;
+    Ok(())
+}
+
+/// Default Access Server style configuration keys.
+const DEFAULT_CONFIG_ITEMS: &[(&str, &str, &str, &str, &str, &str)] = &[
+    (
+        "vpn.server.dco.enable",
+        "true",
+        "vpn",
+        "Data Channel Offload",
+        "Enable kernel Data Channel Offload (DCO) when the platform supports it.",
+        "bool",
+    ),
+    (
+        "vpn.server.dco.force",
+        "false",
+        "vpn",
+        "Force DCO",
+        "Refuse to start the VPN server without DCO.",
+        "bool",
+    ),
+    (
+        "vpn.server.subnets",
+        "10.0.70.0/24",
+        "vpn",
+        "Dynamic subnet",
+        "Internal VPN client subnet.",
+        "string",
+    ),
+    (
+        "auth.module.type",
+        "local",
+        "auth",
+        "Authentication module",
+        "Primary authentication backend (local, ldap, radius, saml).",
+        "enum",
+    ),
+    (
+        "auth.mfa.require",
+        "false",
+        "auth",
+        "Require MFA",
+        "Require a second factor for all VPN users.",
+        "bool",
+    ),
+    (
+        "auth.local.allow_autologin",
+        "false",
+        "auth",
+        "Allow auto-login",
+        "Allow clients to store credentials for automatic login.",
+        "bool",
+    ),
+    (
+        "auth.ldap.address",
+        "",
+        "auth",
+        "LDAP server address",
+        "Hostname and port of the LDAP server, e.g. ldap.example.com:389.",
+        "string",
+    ),
+    (
+        "auth.ldap.bind_dn",
+        "cn=%s,ou=users,dc=example,dc=com",
+        "auth",
+        "LDAP bind DN",
+        "Bind DN template. %s is replaced by the login name.",
+        "string",
+    ),
+    (
+        "auth.ldap.transport",
+        "plain",
+        "auth",
+        "LDAP transport",
+        "plain, starttls or tls.",
+        "enum",
+    ),
+    (
+        "auth.ldap.insecure",
+        "false",
+        "auth",
+        "Skip LDAP certificate verification",
+        "Do not verify the LDAP server TLS certificate.",
+        "bool",
+    ),
+    (
+        "auth.radius.server",
+        "",
+        "auth",
+        "RADIUS server",
+        "RADIUS hostname and port.",
+        "string",
+    ),
+    (
+        "auth.radius.secret",
+        "",
+        "auth",
+        "RADIUS shared secret",
+        "Shared secret used to authenticate with the RADIUS server.",
+        "string",
+    ),
+    (
+        "auth.saml.idp_url",
+        "",
+        "auth",
+        "SAML IdP metadata URL",
+        "Identity provider metadata URL for SAML authentication.",
+        "string",
+    ),
+    (
+        "auth.saml.entity_id",
+        "openvpn-ui",
+        "auth",
+        "SAML entity ID",
+        "Service provider entity ID.",
+        "string",
+    ),
+    (
+        "intergroup.allow",
+        "true",
+        "access",
+        "Allow intergroup connectivity",
+        "Allow clients in different groups to reach each other.",
+        "bool",
+    ),
+    (
+        "intergroup.rules",
+        "",
+        "access",
+        "Intergroup rules",
+        "Optional group-to-group connectivity matrix.",
+        "text",
+    ),
+    (
+        "internet.redirect",
+        "true",
+        "access",
+        "Redirect internet traffic",
+        "Route all client internet traffic through the VPN server.",
+        "bool",
+    ),
+    (
+        "internet.dns1",
+        "8.8.8.8",
+        "access",
+        "Primary DNS",
+        "Primary DNS server pushed to clients.",
+        "string",
+    ),
+    (
+        "internet.dns2",
+        "1.0.0.1",
+        "access",
+        "Secondary DNS",
+        "Secondary DNS server pushed to clients.",
+        "string",
+    ),
+    (
+        "internet.block_outside_dns",
+        "false",
+        "access",
+        "Block outside DNS",
+        "Prevent clients from using DNS servers outside the VPN.",
+        "bool",
+    ),
+    (
+        "internet.block_web",
+        "false",
+        "access",
+        "Block web traffic",
+        "Block HTTP/HTTPS traffic from VPN clients.",
+        "bool",
+    ),
+    (
+        "interclient.enable",
+        "false",
+        "access",
+        "Allow interclient communication",
+        "Allow VPN clients to communicate with each other.",
+        "bool",
+    ),
+    (
+        "interclient.deny_groups",
+        "",
+        "access",
+        "Blocked groups",
+        "Comma separated list of groups that cannot communicate with each other.",
+        "string",
+    ),
+    (
+        "admin_ui.https.port",
+        "943",
+        "web",
+        "Admin Web Server port",
+        "HTTPS port of the administration interface.",
+        "int",
+    ),
+    (
+        "cs.https.port",
+        "443",
+        "web",
+        "Client Web Server port",
+        "HTTPS port of the client web server.",
+        "int",
+    ),
+    (
+        "web.ui.title",
+        "OpenVPN Access Server",
+        "web",
+        "Web UI title",
+        "Title shown in the browser and header.",
+        "string",
+    ),
+    (
+        "web.ui.theme",
+        "blue",
+        "web",
+        "Web UI theme",
+        "Default AdminLTE skin (blue or black).",
+        "enum",
+    ),
+    (
+        "vpn.server.status.log_interval",
+        "60",
+        "vpn",
+        "Status log interval",
+        "Seconds between status log updates.",
+        "int",
+    ),
+];
+
+pub async fn seed_config(pool: &SqlitePool) -> Result<()> {
+    let now = now_string();
+    for (key, value, category, label, description, value_type) in DEFAULT_CONFIG_ITEMS {
+        sqlx::query(
+            "INSERT OR IGNORE INTO config_items (key, value, category, label, description, value_type, updated)
+             VALUES (?, ?, ?, ?, ?, ?, ?)",
+        )
+        .bind(key)
+        .bind(value)
+        .bind(category)
+        .bind(label)
+        .bind(description)
+        .bind(value_type)
+        .bind(&now)
+        .execute(pool)
+        .await?;
     }
     Ok(())
 }
@@ -200,6 +525,14 @@ fn map_user(row: &SqliteRow) -> User {
         created: str_col(row, "created"),
         updated: str_col(row, "updated"),
         allowed: bool_col(row, "allowed"),
+        mfa_enabled: bool_col(row, "mfa_enabled"),
+        autologin: bool_col(row, "autologin"),
+        group_id: i64_col(row, "group_id"),
+        policy_id: i64_col(row, "policy_id"),
+        description: str_col(row, "description"),
+        locked: bool_col(row, "locked"),
+        mfa_secret: str_col(row, "mfa_secret"),
+        cert_cn: str_col(row, "cert_cn"),
     }
 }
 
@@ -245,8 +578,9 @@ pub async fn get_user_by_name(pool: &SqlitePool, name: &str) -> Result<Option<Us
 pub async fn insert_user(pool: &SqlitePool, user: &User) -> Result<i64> {
     let now = now_string();
     let result = sqlx::query(
-        "INSERT INTO user (login, is_admin, name, email, password, lastlogintime, created, updated, allowed)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO user (login, is_admin, name, email, password, lastlogintime, created, updated, allowed,
+            mfa_enabled, autologin, group_id, policy_id, description, locked, mfa_secret, cert_cn)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(&user.login)
     .bind(user.is_admin as i64)
@@ -257,9 +591,93 @@ pub async fn insert_user(pool: &SqlitePool, user: &User) -> Result<i64> {
     .bind(&now)
     .bind(&now)
     .bind(user.allowed as i64)
+    .bind(user.mfa_enabled as i64)
+    .bind(user.autologin as i64)
+    .bind(user.group_id)
+    .bind(user.policy_id)
+    .bind(&user.description)
+    .bind(user.locked as i64)
+    .bind(&user.mfa_secret)
+    .bind(&user.cert_cn)
     .execute(pool)
     .await?;
     Ok(result.last_insert_rowid())
+}
+
+pub async fn update_user_admin(
+    pool: &SqlitePool,
+    user: &User,
+    password: Option<&str>,
+) -> Result<()> {
+    let now = now_string();
+    if let Some(password) = password {
+        sqlx::query(
+            "UPDATE user SET login = ?, is_admin = ?, name = ?, email = ?, password = ?, allowed = ?,
+                mfa_enabled = ?, autologin = ?, group_id = ?, policy_id = ?, description = ?, locked = ?,
+                mfa_secret = ?, cert_cn = ?, updated = ? WHERE id = ?",
+        )
+        .bind(&user.login)
+        .bind(user.is_admin as i64)
+        .bind(&user.name)
+        .bind(&user.email)
+        .bind(password)
+        .bind(user.allowed as i64)
+        .bind(user.mfa_enabled as i64)
+        .bind(user.autologin as i64)
+        .bind(user.group_id)
+        .bind(user.policy_id)
+        .bind(&user.description)
+        .bind(user.locked as i64)
+        .bind(&user.mfa_secret)
+        .bind(&user.cert_cn)
+        .bind(&now)
+        .bind(user.id)
+        .execute(pool)
+        .await?;
+    } else {
+        sqlx::query(
+            "UPDATE user SET login = ?, is_admin = ?, name = ?, email = ?, allowed = ?,
+                mfa_enabled = ?, autologin = ?, group_id = ?, policy_id = ?, description = ?, locked = ?,
+                mfa_secret = ?, cert_cn = ?, updated = ? WHERE id = ?",
+        )
+        .bind(&user.login)
+        .bind(user.is_admin as i64)
+        .bind(&user.name)
+        .bind(&user.email)
+        .bind(user.allowed as i64)
+        .bind(user.mfa_enabled as i64)
+        .bind(user.autologin as i64)
+        .bind(user.group_id)
+        .bind(user.policy_id)
+        .bind(&user.description)
+        .bind(user.locked as i64)
+        .bind(&user.mfa_secret)
+        .bind(&user.cert_cn)
+        .bind(&now)
+        .bind(user.id)
+        .execute(pool)
+        .await?;
+    }
+    Ok(())
+}
+
+pub async fn set_user_cert_cn(pool: &SqlitePool, id: i64, cert_cn: &str) -> Result<()> {
+    let now = now_string();
+    sqlx::query("UPDATE user SET cert_cn = ?, updated = ? WHERE id = ?")
+        .bind(cert_cn)
+        .bind(&now)
+        .bind(id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+pub async fn clear_group_members(pool: &SqlitePool, group_id: i64) -> Result<()> {
+    sqlx::query("UPDATE user SET group_id = 0 WHERE group_id = ?")
+        .bind(group_id)
+        .execute(pool)
+        .await?;
+    Ok(())
 }
 
 pub async fn update_user_profile(
@@ -774,6 +1192,409 @@ pub async fn update_easyrsa_config(pool: &SqlitePool, cfg: &EasyRSAConfig) -> Re
     .execute(pool)
     .await?;
     Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Groups
+// ---------------------------------------------------------------------------
+
+fn map_group(row: &SqliteRow) -> Group {
+    Group {
+        id: i64_col(row, "id"),
+        name: str_col(row, "name"),
+        description: str_col(row, "description"),
+        admin: bool_col(row, "admin"),
+        locked: bool_col(row, "locked"),
+        created: str_col(row, "created"),
+        updated: str_col(row, "updated"),
+    }
+}
+
+pub async fn list_groups(pool: &SqlitePool) -> Result<Vec<Group>> {
+    let rows = sqlx::query("SELECT * FROM groups ORDER BY name COLLATE NOCASE ASC")
+        .fetch_all(pool)
+        .await?;
+    Ok(rows.iter().map(map_group).collect())
+}
+
+pub async fn get_group(pool: &SqlitePool, id: i64) -> Result<Option<Group>> {
+    let row = sqlx::query("SELECT * FROM groups WHERE id = ?")
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
+    Ok(row.as_ref().map(map_group))
+}
+
+pub async fn get_group_by_name(pool: &SqlitePool, name: &str) -> Result<Option<Group>> {
+    let row = sqlx::query("SELECT * FROM groups WHERE name = ?")
+        .bind(name)
+        .fetch_optional(pool)
+        .await?;
+    Ok(row.as_ref().map(map_group))
+}
+
+pub async fn insert_group(pool: &SqlitePool, group: &Group) -> Result<i64> {
+    let now = now_string();
+    let result = sqlx::query(
+        "INSERT INTO groups (name, description, admin, locked, created, updated)
+         VALUES (?, ?, ?, ?, ?, ?)",
+    )
+    .bind(&group.name)
+    .bind(&group.description)
+    .bind(group.admin as i64)
+    .bind(group.locked as i64)
+    .bind(&now)
+    .bind(&now)
+    .execute(pool)
+    .await?;
+    Ok(result.last_insert_rowid())
+}
+
+pub async fn update_group(pool: &SqlitePool, group: &Group) -> Result<()> {
+    let now = now_string();
+    sqlx::query(
+        "UPDATE groups SET name = ?, description = ?, admin = ?, locked = ?, updated = ? WHERE id = ?",
+    )
+    .bind(&group.name)
+    .bind(&group.description)
+    .bind(group.admin as i64)
+    .bind(group.locked as i64)
+    .bind(&now)
+    .bind(group.id)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn delete_group(pool: &SqlitePool, id: i64) -> Result<()> {
+    clear_group_members(pool, id).await?;
+    sqlx::query("DELETE FROM groups WHERE id = ?")
+        .bind(id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Access rules
+// ---------------------------------------------------------------------------
+
+fn map_access_rule(row: &SqliteRow) -> AccessRule {
+    AccessRule {
+        id: i64_col(row, "id"),
+        name: str_col(row, "name"),
+        description: str_col(row, "description"),
+        scope: str_col(row, "scope"),
+        rule_type: str_col(row, "rule_type"),
+        source_type: str_col(row, "source_type"),
+        source_value: str_col(row, "source_value"),
+        target_type: str_col(row, "target_type"),
+        target_value: str_col(row, "target_value"),
+        service: str_col(row, "service"),
+        port_range: str_col(row, "port_range"),
+        enabled: bool_col(row, "enabled"),
+        priority: i64_col(row, "priority"),
+        created: str_col(row, "created"),
+        updated: str_col(row, "updated"),
+    }
+}
+
+pub async fn list_access_rules(pool: &SqlitePool, scope: &str) -> Result<Vec<AccessRule>> {
+    let rows = sqlx::query(
+        "SELECT * FROM access_rules WHERE scope = ? ORDER BY priority ASC, id ASC",
+    )
+    .bind(scope)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.iter().map(map_access_rule).collect())
+}
+
+pub async fn list_all_access_rules(pool: &SqlitePool) -> Result<Vec<AccessRule>> {
+    let rows = sqlx::query("SELECT * FROM access_rules ORDER BY priority ASC, id ASC")
+        .fetch_all(pool)
+        .await?;
+    Ok(rows.iter().map(map_access_rule).collect())
+}
+
+pub async fn get_access_rule(pool: &SqlitePool, id: i64) -> Result<Option<AccessRule>> {
+    let row = sqlx::query("SELECT * FROM access_rules WHERE id = ?")
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
+    Ok(row.as_ref().map(map_access_rule))
+}
+
+pub async fn insert_access_rule(pool: &SqlitePool, rule: &AccessRule) -> Result<i64> {
+    let now = now_string();
+    let result = sqlx::query(
+        "INSERT INTO access_rules (name, description, scope, rule_type, source_type, source_value,
+            target_type, target_value, service, port_range, enabled, priority, created, updated)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(&rule.name)
+    .bind(&rule.description)
+    .bind(&rule.scope)
+    .bind(&rule.rule_type)
+    .bind(&rule.source_type)
+    .bind(&rule.source_value)
+    .bind(&rule.target_type)
+    .bind(&rule.target_value)
+    .bind(&rule.service)
+    .bind(&rule.port_range)
+    .bind(rule.enabled as i64)
+    .bind(rule.priority)
+    .bind(&now)
+    .bind(&now)
+    .execute(pool)
+    .await?;
+    Ok(result.last_insert_rowid())
+}
+
+pub async fn update_access_rule(pool: &SqlitePool, rule: &AccessRule) -> Result<()> {
+    let now = now_string();
+    sqlx::query(
+        "UPDATE access_rules SET name = ?, description = ?, scope = ?, rule_type = ?, source_type = ?,
+            source_value = ?, target_type = ?, target_value = ?, service = ?, port_range = ?,
+            enabled = ?, priority = ?, updated = ? WHERE id = ?",
+    )
+    .bind(&rule.name)
+    .bind(&rule.description)
+    .bind(&rule.scope)
+    .bind(&rule.rule_type)
+    .bind(&rule.source_type)
+    .bind(&rule.source_value)
+    .bind(&rule.target_type)
+    .bind(&rule.target_value)
+    .bind(&rule.service)
+    .bind(&rule.port_range)
+    .bind(rule.enabled as i64)
+    .bind(rule.priority)
+    .bind(&now)
+    .bind(rule.id)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn delete_access_rule(pool: &SqlitePool, id: i64) -> Result<()> {
+    sqlx::query("DELETE FROM access_rules WHERE id = ?")
+        .bind(id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+pub async fn toggle_access_rule(pool: &SqlitePool, id: i64) -> Result<()> {
+    let now = now_string();
+    sqlx::query("UPDATE access_rules SET enabled = CASE WHEN enabled = 0 THEN 1 ELSE 0 END, updated = ? WHERE id = ?")
+        .bind(&now)
+        .bind(id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Connection policies
+// ---------------------------------------------------------------------------
+
+fn map_policy(row: &SqliteRow) -> ConnectionPolicy {
+    ConnectionPolicy {
+        id: i64_col(row, "id"),
+        name: str_col(row, "name"),
+        description: str_col(row, "description"),
+        allow_access: str_col(row, "allow_access"),
+        deny_access: str_col(row, "deny_access"),
+        redirect_internet: bool_col(row, "redirect_internet"),
+        dns_servers: str_col(row, "dns_servers"),
+        interclient: bool_col(row, "interclient"),
+        created: str_col(row, "created"),
+        updated: str_col(row, "updated"),
+    }
+}
+
+pub async fn list_policies(pool: &SqlitePool) -> Result<Vec<ConnectionPolicy>> {
+    let rows = sqlx::query("SELECT * FROM connection_policies ORDER BY name COLLATE NOCASE ASC")
+        .fetch_all(pool)
+        .await?;
+    Ok(rows.iter().map(map_policy).collect())
+}
+
+pub async fn get_policy(pool: &SqlitePool, id: i64) -> Result<Option<ConnectionPolicy>> {
+    let row = sqlx::query("SELECT * FROM connection_policies WHERE id = ?")
+        .bind(id)
+        .fetch_optional(pool)
+        .await?;
+    Ok(row.as_ref().map(map_policy))
+}
+
+pub async fn get_policy_by_name(pool: &SqlitePool, name: &str) -> Result<Option<ConnectionPolicy>> {
+    let row = sqlx::query("SELECT * FROM connection_policies WHERE name = ?")
+        .bind(name)
+        .fetch_optional(pool)
+        .await?;
+    Ok(row.as_ref().map(map_policy))
+}
+
+pub async fn insert_policy(pool: &SqlitePool, policy: &ConnectionPolicy) -> Result<i64> {
+    let now = now_string();
+    let result = sqlx::query(
+        "INSERT INTO connection_policies (name, description, allow_access, deny_access,
+            redirect_internet, dns_servers, interclient, created, updated)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    )
+    .bind(&policy.name)
+    .bind(&policy.description)
+    .bind(&policy.allow_access)
+    .bind(&policy.deny_access)
+    .bind(policy.redirect_internet as i64)
+    .bind(&policy.dns_servers)
+    .bind(policy.interclient as i64)
+    .bind(&now)
+    .bind(&now)
+    .execute(pool)
+    .await?;
+    Ok(result.last_insert_rowid())
+}
+
+pub async fn update_policy(pool: &SqlitePool, policy: &ConnectionPolicy) -> Result<()> {
+    let now = now_string();
+    sqlx::query(
+        "UPDATE connection_policies SET name = ?, description = ?, allow_access = ?, deny_access = ?,
+            redirect_internet = ?, dns_servers = ?, interclient = ?, updated = ? WHERE id = ?",
+    )
+    .bind(&policy.name)
+    .bind(&policy.description)
+    .bind(&policy.allow_access)
+    .bind(&policy.deny_access)
+    .bind(policy.redirect_internet as i64)
+    .bind(&policy.dns_servers)
+    .bind(policy.interclient as i64)
+    .bind(&now)
+    .bind(policy.id)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn delete_policy(pool: &SqlitePool, id: i64) -> Result<()> {
+    sqlx::query("UPDATE user SET policy_id = 0 WHERE policy_id = ?")
+        .bind(id)
+        .execute(pool)
+        .await?;
+    sqlx::query("DELETE FROM connection_policies WHERE id = ?")
+        .bind(id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Configuration items
+// ---------------------------------------------------------------------------
+
+fn map_config_item(row: &SqliteRow) -> ConfigItem {
+    ConfigItem {
+        key: str_col(row, "key"),
+        value: str_col(row, "value"),
+        category: str_col(row, "category"),
+        label: str_col(row, "label"),
+        description: str_col(row, "description"),
+        value_type: str_col(row, "value_type"),
+        updated: str_col(row, "updated"),
+    }
+}
+
+pub async fn list_config_items(pool: &SqlitePool) -> Result<Vec<ConfigItem>> {
+    let rows = sqlx::query("SELECT * FROM config_items ORDER BY category ASC, key ASC")
+        .fetch_all(pool)
+        .await?;
+    Ok(rows.iter().map(map_config_item).collect())
+}
+
+pub async fn get_config_map(pool: &SqlitePool) -> Result<HashMap<String, String>> {
+    let rows = sqlx::query("SELECT key, value FROM config_items")
+        .fetch_all(pool)
+        .await?;
+    let mut map = HashMap::new();
+    for row in rows {
+        let key: String = row.try_get("key").unwrap_or_default();
+        let value: String = row.try_get("value").unwrap_or_default();
+        map.insert(key, value);
+    }
+    Ok(map)
+}
+
+pub async fn get_config_value(pool: &SqlitePool, key: &str, default: &str) -> String {
+    match sqlx::query("SELECT value FROM config_items WHERE key = ?")
+        .bind(key)
+        .fetch_optional(pool)
+        .await
+    {
+        Ok(Some(row)) => row.try_get::<Option<String>, _>("value").ok().flatten().unwrap_or_else(|| default.to_string()),
+        _ => default.to_string(),
+    }
+}
+
+pub async fn set_config_value(pool: &SqlitePool, key: &str, value: &str) -> Result<()> {
+    let now = now_string();
+    sqlx::query(
+        "INSERT INTO config_items (key, value, updated) VALUES (?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated",
+    )
+    .bind(key)
+    .bind(value)
+    .bind(&now)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Activity log
+// ---------------------------------------------------------------------------
+
+fn map_activity(row: &SqliteRow) -> ActivityEntry {
+    ActivityEntry {
+        id: i64_col(row, "id"),
+        timestamp: str_col(row, "timestamp"),
+        level: str_col(row, "level"),
+        category: str_col(row, "category"),
+        username: str_col(row, "username"),
+        message: str_col(row, "message"),
+    }
+}
+
+pub async fn log_activity(
+    pool: &SqlitePool,
+    level: &str,
+    category: &str,
+    username: &str,
+    message: impl Into<String>,
+) {
+    let now = now_string();
+    let message = message.into();
+    if let Err(err) = sqlx::query(
+        "INSERT INTO activity_log (timestamp, level, category, username, message) VALUES (?, ?, ?, ?, ?)",
+    )
+    .bind(&now)
+    .bind(level)
+    .bind(category)
+    .bind(username)
+    .bind(&message)
+    .execute(pool)
+    .await
+    {
+        tracing::warn!(%err, "unable to write activity log");
+    }
+}
+
+pub async fn list_activity(pool: &SqlitePool, limit: i64) -> Result<Vec<ActivityEntry>> {
+    let rows = sqlx::query("SELECT * FROM activity_log ORDER BY id DESC LIMIT ?")
+        .bind(limit)
+        .fetch_all(pool)
+        .await?;
+    Ok(rows.iter().map(map_activity).collect())
 }
 
 // Keep the imports used by callers that need a `Settings` default.

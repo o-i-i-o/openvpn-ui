@@ -1,5 +1,6 @@
 //! OpenVPN UI — Rust backend entry point.
 
+mod admin;
 mod auth;
 mod certs;
 mod config;
@@ -102,15 +103,26 @@ async fn init_settings(pool: &sqlx::SqlitePool, config: &AppConfig) -> Result<mo
 }
 
 async fn init_admin(pool: &sqlx::SqlitePool) -> Result<()> {
-    if db::get_user_by_name(pool, "Administrator").await?.is_some() {
+    let login = std::env::var("OPENVPN_ADMIN_USERNAME").unwrap_or_else(|_| "openvpn".into());
+    let password = std::env::var("OPENVPN_ADMIN_PASSWORD").unwrap_or_else(|_| "Test#2026".into());
+
+    if let Some(mut admin) = db::get_user_by_name(pool, "Administrator").await? {
+        if admin.login.trim().is_empty() {
+            admin.login = login;
+            admin.allowed = true;
+            admin.is_admin = true;
+            let hash = auth::hash_password(&password)?;
+            db::update_user_admin(pool, &admin, Some(&hash)).await?;
+            tracing::info!("Default admin account repaired with configured credentials");
+        }
         return Ok(());
     }
-    let login = std::env::var("OPENVPN_ADMIN_USERNAME").unwrap_or_default();
-    let password = std::env::var("OPENVPN_ADMIN_PASSWORD").unwrap_or_default();
-    let hash = auth::hash_password(&password).unwrap_or_default();
+
+    let hash = auth::hash_password(&password)?;
     let user = models::User {
         login,
         is_admin: true,
+        allowed: true,
         name: "Administrator".into(),
         email: "root@localhost".into(),
         password: hash,
@@ -201,11 +213,8 @@ fn build_router(state: Arc<AppState>) -> Router {
         );
 
     Router::new()
-        .route("/", get(handlers::index))
-        .route(
-            "/login",
-            get(handlers::login_get).post(handlers::login_post),
-        )
+        .route("/", get(admin::status_overview))
+        .route("/login", get(handlers::login_get).post(handlers::login_post))
         .route("/logout", get(handlers::logout))
         .route("/auth/google", get(handlers::google_login))
         .route("/auth/google/callback", get(handlers::google_callback))
@@ -216,15 +225,144 @@ fn build_router(state: Arc<AppState>) -> Router {
         .route("/profile/create", post(handlers::profile_create))
         .route("/profile/delete/{key}", get(handlers::profile_delete))
         .route("/profile/edit/{key}", post(handlers::profile_edit))
+        // Status
+        .route("/status", get(admin::status_overview))
+        .route("/status/connections", get(admin::status_connections))
+        .route(
+            "/status/connections/kill",
+            post(admin::status_connection_kill),
+        )
+        .route("/status/activity", get(admin::status_activity))
+        // VPN Server
+        .route("/vpn-server", get(admin::redirect_vpn_server))
+        .route(
+            "/vpn-server/network",
+            get(admin::vpn_network_get).post(admin::vpn_network_post),
+        )
+        .route(
+            "/vpn-server/subnets",
+            get(admin::vpn_subnets_get).post(admin::vpn_subnets_post),
+        )
+        .route(
+            "/vpn-server/security",
+            get(admin::vpn_security_get).post(admin::vpn_security_post),
+        )
+        .route(
+            "/vpn-server/dco",
+            get(admin::vpn_dco_get).post(admin::vpn_dco_post),
+        )
+        .route(
+            "/vpn-server/advanced",
+            get(admin::vpn_advanced_get).post(admin::vpn_advanced_post),
+        )
+        // Connect a Device
+        .route("/connect-device", get(admin::connect_device_get))
+        // Users
+        .route("/users", get(admin::users_list))
+        .route("/users/new", get(admin::user_new_get))
+        .route("/users/create", post(admin::user_create_post))
+        .route("/users/import", post(handlers::users_import))
+        .route(
+            "/users/{id}",
+            get(admin::user_edit_get).post(admin::user_update_post),
+        )
+        .route("/users/{id}/delete", post(admin::user_delete_post))
+        .route("/users/{id}/certificate", post(admin::user_certificate_post))
+        // Groups
+        .route("/groups", get(admin::groups_list))
+        .route("/groups/new", get(admin::group_new_get))
+        .route("/groups/create", post(admin::group_create_post))
+        .route(
+            "/groups/{id}",
+            get(admin::group_edit_get).post(admin::group_update_post),
+        )
+        .route("/groups/{id}/delete", post(admin::group_delete_post))
+        // Access Controls
+        .route("/access-controls", get(admin::access_rules_get))
+        .route(
+            "/access-controls/access-rules",
+            get(admin::access_rules_get),
+        )
+        .route("/access-controls/global-rules", get(admin::global_rules_get))
+        .route("/access-controls/intergroup", get(admin::intergroup_get))
+        .route(
+            "/access-controls/internet-dns",
+            get(admin::internet_dns_get),
+        )
+        .route("/access-controls/interclient", get(admin::interclient_get))
+        .route(
+            "/access-controls/rules/create",
+            post(admin::access_rule_create),
+        )
+        .route(
+            "/access-controls/rules/{id}/delete",
+            post(admin::access_rule_delete),
+        )
+        .route(
+            "/access-controls/rules/{id}/toggle",
+            post(admin::access_rule_toggle),
+        )
+        .route(
+            "/access-controls/settings",
+            post(admin::access_control_settings),
+        )
+        // Connection Policies
+        .route("/connection-policies", get(admin::policies_list))
+        .route("/connection-policies/new", get(admin::policy_new_get))
+        .route(
+            "/connection-policies/create",
+            post(admin::policy_create_post),
+        )
+        .route(
+            "/connection-policies/{id}",
+            get(admin::policy_edit_get).post(admin::policy_update_post),
+        )
+        .route(
+            "/connection-policies/{id}/delete",
+            post(admin::policy_delete_post),
+        )
+        // Authentication
+        .route(
+            "/authentication",
+            get(admin::authentication_get).post(admin::authentication_post),
+        )
+        // Certificate Management
+        .route("/certificate-management", get(admin::cert_ca_get))
+        .route("/certificate-management/web-server", get(admin::cert_web_get))
+        .route("/certificate-management/ca", get(admin::cert_ca_get))
+        .route(
+            "/certificate-management/client-certificates",
+            get(admin::cert_client_get),
+        )
+        .route(
+            "/certificate-management/client-certificates/create",
+            post(admin::client_cert_create_post),
+        )
+        // Advanced
+        .route("/advanced", get(admin::redirect_advanced))
+        .route(
+            "/advanced/config-editor",
+            get(admin::advanced_config_editor_get).post(admin::advanced_config_editor_post),
+        )
+        .route(
+            "/advanced/directives",
+            get(admin::advanced_directives_get).post(admin::advanced_directives_post),
+        )
+        .route(
+            "/advanced/web-service-settings",
+            get(admin::advanced_web_service_get).post(admin::advanced_web_service_post),
+        )
+        .route("/advanced/report", get(admin::advanced_report_get))
+        // Legacy entry points
         .route(
             "/settings",
-            get(handlers::settings_get).post(handlers::settings_post),
+            get(admin::advanced_web_service_get).post(admin::advanced_web_service_post),
         )
         .route(
             "/ov/config",
-            get(handlers::ov_config_get).post(handlers::ov_config_post),
+            get(admin::redirect_vpn_server).post(handlers::ov_config_post),
         )
-        .route("/ov/config/edit", post(handlers::ov_config_edit))
+        .route("/ov/config/edit", post(admin::advanced_config_editor_post))
         .route(
             "/ov/clientconfig",
             get(handlers::ov_client_get).post(handlers::ov_client_post),
@@ -237,11 +375,6 @@ fn build_router(state: Arc<AppState>) -> Router {
         .route("/dangerzone", get(handlers::danger_get))
         .route("/logs", get(handlers::logs_get))
         .route("/certificates", get(handlers::certificates_get))
-        .route(
-            "/users",
-            get(handlers::users_get).post(handlers::users_post),
-        )
-        .route("/users/import", post(handlers::users_import))
         .route(
             "/certificates/server/download",
             get(handlers::certificates_server_download),

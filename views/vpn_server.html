@@ -1,0 +1,256 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("VPN Server") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="card card-primary card-outline card-outline-tabs">
+  <div class="card-header p-0 border-bottom-0">
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item"><a class="nav-link{% if tab == 'network' %} active{% endif %}" href="/vpn-server/network"><i class="fas fa-network-wired"></i> {{ t("nav.network_settings") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'subnets' %} active{% endif %}" href="/vpn-server/subnets"><i class="fas fa-sitemap"></i> {{ t("nav.subnets") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'security' %} active{% endif %}" href="/vpn-server/security"><i class="fas fa-lock"></i> {{ t("nav.security_encryption") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'dco' %} active{% endif %}" href="/vpn-server/dco"><i class="fas fa-bolt"></i> {{ t("nav.data_channel_offload") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'advanced' %} active{% endif %}" href="/vpn-server/advanced"><i class="fas fa-cogs"></i> {{ t("nav.advanced") }}</a></li>
+    </ul>
+  </div>
+  <div class="card-body">
+
+  {% if tab == 'network' %}
+    <form action="/vpn-server/network" method="post">
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("as.protocol") }}</label>
+          <select class="form-control" name="Proto">
+            <option value="udp" {% if Settings.Proto == 'udp' %}selected{% endif %}>UDP</option>
+            <option value="tcp" {% if Settings.Proto == 'tcp' or Settings.Proto == 'tcp-server' %}selected{% endif %}>TCP</option>
+            <option value="udp6" {% if Settings.Proto == 'udp6' %}selected{% endif %}>UDP6</option>
+            <option value="tcp6" {% if Settings.Proto == 'tcp6' or Settings.Proto == 'tcp6-server' %}selected{% endif %}>TCP6</option>
+          </select>
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Port") }}</label>
+          <input type="number" class="form-control" name="Port" value="{{ Settings.Port }}" min="1" max="65535">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Dev") }}</label>
+          <select class="form-control" name="Device">
+            <option value="tun" {% if Settings.Device == 'tun' %}selected{% endif %}>tun</option>
+            <option value="tap" {% if Settings.Device == 'tap' %}selected{% endif %}>tap</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("Topology") }}</label>
+          <select class="form-control" name="OVConfigTopology">
+            <option value="subnet" {% if Settings.OVConfigTopology == 'subnet' %}selected{% endif %}>subnet</option>
+            <option value="net30" {% if Settings.OVConfigTopology == 'net30' %}selected{% endif %}>net30</option>
+            <option value="p2p" {% if Settings.OVConfigTopology == 'p2p' %}selected{% endif %}>p2p</option>
+          </select>
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Keepalive") }}</label>
+          <input type="text" class="form-control" name="Keepalive" value="{{ Settings.Keepalive }}" placeholder="10 120">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("MaxClients") }}</label>
+          <input type="number" class="form-control" name="MaxClients" value="{{ Settings.MaxClients }}" min="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("as.vpn_subnet") }}</label>
+          <input type="text" class="form-control" name="Server" value="{{ Settings.Server }}" placeholder="server 10.0.70.0 255.255.255.0">
+          <small class="text-muted">{{ t("as.vpn_subnet_hint") }}</small>
+        </div>
+        <div class="form-group col-md-6">
+          <label>{{ t("as.management") }}</label>
+          <input type="text" class="form-control" name="Management" value="{{ Settings.Management }}">
+          <small class="text-muted">{{ t("as.management_hint") }}</small>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("User") }}</label>
+          <input type="text" class="form-control" name="OVConfigUser" value="{{ Settings.OVConfigUser }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Group") }}</label>
+          <input type="text" class="form-control" name="OVConfigGroup" value="{{ Settings.OVConfigGroup }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Client-Config-Dir") }}</label>
+          <input type="text" class="form-control" name="OVConfigClientConfigDir" value="{{ Settings.OVConfigClientConfigDir }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>{{ t("Ifconfig Pool Persist") }}</label>
+        <input type="text" class="form-control" name="IfconfigPoolPersist" value="{{ Settings.IfconfigPoolPersist }}">
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'subnets' %}
+    <form action="/vpn-server/subnets" method="post">
+      <div class="form-group">
+        <label>{{ t("as.vpn_subnet") }}</label>
+        <input type="text" class="form-control" name="Server" value="{{ Settings.Server }}">
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("Route") }}</label>
+          <input type="text" class="form-control" name="Route" value="{{ Settings.Route }}" placeholder="route 10.0.71.0 255.255.255.0">
+          <small class="text-muted">{{ t("as.route_hint") }}</small>
+        </div>
+        <div class="form-group col-md-6">
+          <label>{{ t("PushRoute") }}</label>
+          <input type="text" class="form-control" name="PushRoute" value="{{ Settings.PushRoute }}" placeholder='push "route 10.0.60.0 255.255.255.0"'>
+          <small class="text-muted">{{ t("as.push_route_hint") }}</small>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("DNSServer1") }}</label>
+          <input type="text" class="form-control" name="DNSServer1" value="{{ Settings.DNSServer1 }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("DNSServer2") }}</label>
+          <input type="text" class="form-control" name="DNSServer2" value="{{ Settings.DNSServer2 }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("RedirectGW") }}</label>
+          <input type="text" class="form-control" name="RedirectGW" value="{{ Settings.RedirectGW }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Custom Option 1</label>
+        <textarea class="form-control" name="CustomOptOne" rows="2">{{ Settings.CustomOptOne }}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Custom Option 2</label>
+        <textarea class="form-control" name="CustomOptTwo" rows="2">{{ Settings.CustomOptTwo }}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Custom Option 3</label>
+        <textarea class="form-control" name="CustomOptThree" rows="2">{{ Settings.CustomOptThree }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'security' %}
+    <form action="/vpn-server/security" method="post">
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("as.tls_control_channel") }}</label>
+          <input type="text" class="form-control" name="TLSControlChannel" value="{{ Settings.TLSControlChannel }}" placeholder="tls-crypt pki/ta.key">
+        </div>
+        <div class="form-group col-md-6">
+          <label>{{ t("as.tls_min_version") }}</label>
+          <input type="text" class="form-control" name="TLSMinVersion" value="{{ Settings.TLSMinVersion }}" placeholder="tls-version-min 1.2">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("as.tls_remote_cert") }}</label>
+          <input type="text" class="form-control" name="TLSRemoteCert" value="{{ Settings.TLSRemoteCert }}" placeholder="remote-cert-tls client">
+        </div>
+        <div class="form-group col-md-6">
+          <label>{{ t("as.data_ciphers") }}</label>
+          <input type="text" class="form-control" name="OVConfigNcpCiphers" value="{{ Settings.OVConfigNcpCiphers }}" placeholder="AES-256-GCM:AES-192-GCM:AES-128-GCM">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("Cipher") }}</label>
+          <input type="text" class="form-control" name="Cipher" value="{{ Settings.Cipher }}" placeholder="AES-256-GCM">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Auth") }}</label>
+          <input type="text" class="form-control" name="Auth" value="{{ Settings.Auth }}" placeholder="SHA512">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("ScriptSecurity") }}</label>
+          <input type="text" class="form-control" name="ScriptSecurity" value="{{ Settings.ScriptSecurity }}" placeholder="3">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>UserPassVerify</label>
+        <input type="text" class="form-control" name="UserPassVerify" value="{{ Settings.UserPassVerify }}">
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'dco' %}
+    <div class="alert alert-info">
+      <i class="fas fa-info-circle"></i> {{ t("as.dco_hint") }}
+      <span class="ml-2">{{ t("as.dco_version") }}: <strong>{{ dco_version }}</strong></span>
+    </div>
+    <form action="/vpn-server/dco" method="post">
+      <div class="custom-control custom-switch mb-3">
+        <input type="checkbox" class="custom-control-input" id="DcoEnable" name="DcoEnable" {% if config["vpn.server.dco.enable"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="DcoEnable">{{ t("as.dco_enable") }}</label>
+      </div>
+      <div class="custom-control custom-switch mb-3">
+        <input type="checkbox" class="custom-control-input" id="DcoForce" name="DcoForce" {% if config["vpn.server.dco.force"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="DcoForce">{{ t("as.dco_force") }}</label>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'advanced' %}
+    <form action="/vpn-server/advanced" method="post">
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("FuncMode") }}</label>
+          <input type="number" class="form-control" name="FuncMode" value="{{ Settings.FuncMode }}">
+          <small class="text-muted">{{ t("as.func_mode_hint") }}</small>
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("OVConfigLogVerbose") }}</label>
+          <input type="number" class="form-control" name="OVConfigLogVerbose" value="{{ Settings.OVConfigLogVerbose }}" min="0" max="11">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("as.status_log_interval") }}</label>
+          <input type="number" class="form-control" name="StatusLogInterval" value="{{ config["vpn.server.status.log_interval"] or "60" }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("OVConfigLogfile") }}</label>
+          <input type="text" class="form-control" name="OVConfigLogfile" value="{{ Settings.OVConfigLogfile }}">
+        </div>
+        <div class="form-group col-md-6">
+          <label>{{ t("OVConfigStatusLog") }}</label>
+          <input type="text" class="form-control" name="OVConfigStatusLog" value="{{ Settings.OVConfigStatusLog }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Status log version</label>
+        <input type="number" class="form-control" name="OVConfigStatusLogVersion" value="{{ Settings.OVConfigStatusLogVersion }}" min="1" max="3">
+      </div>
+      <div class="form-group">
+        <label>Custom Option 1</label>
+        <textarea class="form-control" name="CustomOptOne" rows="2">{{ Settings.CustomOptOne }}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Custom Option 2</label>
+        <textarea class="form-control" name="CustomOptTwo" rows="2">{{ Settings.CustomOptTwo }}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Custom Option 3</label>
+        <textarea class="form-control" name="CustomOptThree" rows="2">{{ Settings.CustomOptThree }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+    <hr>
+    <h5><i class="fas fa-file-code"></i> {{ t("as.generated_server_conf") }}</h5>
+    <pre class="bg-dark p-3 rounded" style="max-height:360px;overflow:auto">{{ server_conf }}</pre>
+  {% endif %}
+
+  </div>
+</div>
+{% endblock %}

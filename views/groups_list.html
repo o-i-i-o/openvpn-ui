@@ -1,0 +1,105 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Groups") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="row">
+  <div class="col-lg-7">
+    <div class="card card-default">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-user-friends"></i> {{ t("Groups") }}</h3>
+        <div class="card-tools">
+          <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#group-create-modal">
+            <i class="fas fa-plus"></i> {{ t("as.new_group") }}
+          </button>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>{{ t("Name") }}</th><th>{{ t("as.description") }}</th><th>{{ t("as.members") }}</th><th>{{ t("as.flags") }}</th><th class="text-right">{{ t("Actions") }}</th></tr></thead>
+            <tbody>
+              {% for g in groups %}
+              <tr>
+                <td><a href="/groups/{{ g.Id }}"><strong>{{ g.Name }}</strong></a></td>
+                <td>{{ g.Description }}</td>
+                <td>
+                  {% set ns = namespace(count=0) %}
+                  {% for u in users %}{% if u.GroupId == g.Id %}{% set ns.count = ns.count + 1 %}{% endif %}{% endfor %}
+                  <span class="badge badge-info">{{ ns.count }}</span>
+                </td>
+                <td>
+                  {% if g.Admin %}<span class="badge badge-primary">{{ t("Admin") }}</span>{% endif %}
+                  {% if g.Locked %}<span class="badge badge-danger">{{ t("as.locked") }}</span>{% endif %}
+                </td>
+                <td class="text-right" style="white-space:nowrap">
+                  <a href="/groups/{{ g.Id }}" class="btn btn-xs btn-primary"><i class="fas fa-edit"></i></a>
+                  <form action="/groups/{{ g.Id }}/delete" method="post" style="display:inline" onsubmit="return confirm('{{ t("as.delete_group_confirm") }}');">
+                    <button type="submit" class="btn btn-xs btn-danger"><i class="fas fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+              {% if groups | length == 0 %}
+              <tr><td colspan="5" class="text-center text-muted">{{ t("as.no_groups") }}</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card card-info card-outline">
+      <div class="card-header"><h3 class="card-title"><i class="fas fa-info-circle"></i> {{ t("as.groups_hint_title") }}</h3></div>
+      <div class="card-body">
+        <p>{{ t("as.groups_hint") }}</p>
+        <ul>
+          <li>{{ t("as.groups_hint_1") }}</li>
+          <li>{{ t("as.groups_hint_2") }}</li>
+          <li>{{ t("as.groups_hint_3") }}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="group-create-modal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/groups/create" method="post">
+        <div class="modal-header">
+          <h4 class="modal-title">{{ t("as.new_group") }}</h4>
+          <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>{{ t("Name") }}</label>
+            <input type="text" class="form-control" name="Name" required>
+          </div>
+          <div class="form-group">
+            <label>{{ t("as.description") }}</label>
+            <textarea class="form-control" name="Description" rows="2"></textarea>
+          </div>
+          <div class="custom-control custom-checkbox">
+            <input type="checkbox" class="custom-control-input" id="new-group-admin" name="Admin">
+            <label class="custom-control-label" for="new-group-admin">{{ t("as.admin_group") }}</label>
+          </div>
+          <div class="custom-control custom-checkbox">
+            <input type="checkbox" class="custom-control-input" id="new-group-locked" name="Locked">
+            <label class="custom-control-label" for="new-group-locked">{{ t("as.locked") }}</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal">{{ t("Close") }}</button>
+          <button type="submit" class="btn btn-primary">{{ t("Create") }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

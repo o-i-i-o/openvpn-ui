@@ -1,0 +1,145 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Create User") if is_new else t("Edit User") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card card-primary card-outline">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-user"></i> {{ t("Create User") if is_new else t("Edit User") }}</h3>
+        <div class="card-tools"><a href="/users" class="btn btn-sm btn-default"><i class="fas fa-arrow-left"></i> {{ t("Users") }}</a></div>
+      </div>
+      <div class="card-body">
+        <form action="{{ '/users/create' if is_new else '/users/' ~ user.Id }}" method="post">
+          <div class="form-row">
+            <div class="form-group col-md-6 {% if field_error_exist(validation, 'Login') %}has-error{% endif %}">
+              <label>{{ t("Login") }}</label>
+              <input type="text" class="form-control" name="Login" value="{{ user.Login }}" required>
+              {% set fvalid = field_error_message(validation, "Login") %}{% include "common/fvalid.html" %}
+            </div>
+            <div class="form-group col-md-6 {% if field_error_exist(validation, 'Name') %}has-error{% endif %}">
+              <label>{{ t("Name") }}</label>
+              <input type="text" class="form-control" name="Name" value="{{ user.Name }}" required>
+              {% set fvalid = field_error_message(validation, "Name") %}{% include "common/fvalid.html" %}
+            </div>
+          </div>
+          <div class="form-group {% if field_error_exist(validation, 'Email') %}has-error{% endif %}">
+            <label>{{ t("Email") }}</label>
+            <input type="email" class="form-control" name="Email" value="{{ user.Email }}">
+            {% set fvalid = field_error_message(validation, "Email") %}{% include "common/fvalid.html" %}
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-6 {% if field_error_exist(validation, 'Password') %}has-error{% endif %}">
+              <label>{{ t("Password") }}{% if not is_new %} <small class="text-muted">({{ t("as.leave_blank_keep") }})</small>{% endif %}</label>
+              <input type="password" class="form-control" name="Password" {% if is_new %}required{% endif %}>
+              {% set fvalid = field_error_message(validation, "Password") %}{% include "common/fvalid.html" %}
+            </div>
+            <div class="form-group col-md-6 {% if field_error_exist(validation, 'Repassword') %}has-error{% endif %}">
+              <label>{{ t("Repeat password") }}</label>
+              <input type="password" class="form-control" name="Repassword" {% if is_new %}required{% endif %}>
+              {% set fvalid = field_error_message(validation, "Repassword") %}{% include "common/fvalid.html" %}
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label>{{ t("nav.groups") }}</label>
+              <select class="form-control" name="GroupId">
+                <option value="0">{{ t("as.no_group") }}</option>
+                {% for g in groups %}
+                <option value="{{ g.Id }}" {% if g.Id == user.GroupId %}selected{% endif %}>{{ g.Name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group col-md-6">
+              <label>{{ t("nav.connection_policies") }}</label>
+              <select class="form-control" name="PolicyId">
+                <option value="0">{{ t("as.default_policy") }}</option>
+                {% for p in policies %}
+                <option value="{{ p.Id }}" {% if p.Id == user.PolicyId %}selected{% endif %}>{{ p.Name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>{{ t("as.description") }}</label>
+            <textarea class="form-control" name="Description" rows="2">{{ user.Description }}</textarea>
+          </div>
+          <div class="form-row">
+            <div class="col-md-3">
+              <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="IsAdmin" name="IsAdmin" {% if user.IsAdmin %}checked{% endif %}>
+                <label class="custom-control-label" for="IsAdmin">{{ t("as.admin_user") }}</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="Allowed" name="Allowed" {% if user.Allowed %}checked{% endif %}>
+                <label class="custom-control-label" for="Allowed">{{ t("as.enabled") }}</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="MfaEnabled" name="MfaEnabled" {% if user.MfaEnabled %}checked{% endif %}>
+                <label class="custom-control-label" for="MfaEnabled">{{ t("as.mfa_enabled") }}</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="Autologin" name="Autologin" {% if user.Autologin %}checked{% endif %}>
+                <label class="custom-control-label" for="Autologin">{{ t("as.autologin") }}</label>
+              </div>
+            </div>
+          </div>
+          <div class="custom-control custom-checkbox mt-2 mb-3">
+            <input type="checkbox" class="custom-control-input" id="Locked" name="Locked" {% if user.Locked %}checked{% endif %}>
+            <label class="custom-control-label" for="Locked">{{ t("as.locked") }}</label>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% if not is_new %}
+  <div class="col-lg-4">
+    <div class="card card-success card-outline">
+      <div class="card-header"><h3 class="card-title"><i class="fas fa-certificate"></i> {{ t("as.client_certificate") }}</h3></div>
+      <div class="card-body">
+        {% if user.CertCn %}
+        <div class="alert alert-success">
+          <strong>{{ user.CertCn }}</strong>
+          <a href="/certificates/{{ user.CertCn }}" class="btn btn-xs btn-success ml-2"><i class="fas fa-download"></i> .ovpn</a>
+        </div>
+        {% else %}
+        <p class="text-muted">{{ t("as.no_certificate_assigned") }}</p>
+        {% endif %}
+        <form action="/users/{{ user.Id }}/certificate" method="post">
+          <div class="form-group">
+            <label>{{ t("Certificate Name") }}</label>
+            <input type="text" class="form-control" name="CertName" value="{{ user.CertCn or user.Login }}">
+          </div>
+          <div class="form-group">
+            <label>{{ t("cert.static_ip") }}</label>
+            <input type="text" class="form-control" name="StaticIP" placeholder="10.0.70.10">
+          </div>
+          <div class="form-group">
+            <label>{{ t("cert.passphrase") }}</label>
+            <input type="password" class="form-control" name="Passphrase">
+          </div>
+          <div class="form-group">
+            <label>{{ t("cert.expire_days") }}</label>
+            <input type="number" class="form-control" name="ExpireDays" value="{{ EasyRSA.EasyRSACertExpire }}">
+          </div>
+          <button type="submit" class="btn btn-success"><i class="fas fa-plus"></i> {{ t("as.generate_certificate") }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

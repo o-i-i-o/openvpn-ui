@@ -1,0 +1,64 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Create Connection Policy") if is_new else t("Edit Connection Policy") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="card card-primary card-outline">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-file-contract"></i> {{ t("Create Connection Policy") if is_new else t("Edit Connection Policy") }}</h3>
+    <div class="card-tools"><a href="/connection-policies" class="btn btn-sm btn-default"><i class="fas fa-arrow-left"></i> {{ t("Connection Policies") }}</a></div>
+  </div>
+  <div class="card-body">
+    <form action="{{ '/connection-policies/create' if is_new else '/connection-policies/' ~ policy.Id }}" method="post">
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("Name") }}</label>
+          <input type="text" class="form-control" name="Name" value="{{ policy.Name }}" required>
+        </div>
+        <div class="form-group col-md-6">
+          <label>{{ t("as.description") }}</label>
+          <input type="text" class="form-control" name="Description" value="{{ policy.Description }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("as.allow_access") }}</label>
+          <textarea class="form-control" name="AllowAccess" rows="3" placeholder="10.0.0.0/24, 192.168.1.0/24">{{ policy.AllowAccess }}</textarea>
+          <small class="text-muted">{{ t("as.allow_access_hint") }}</small>
+        </div>
+        <div class="form-group col-md-6">
+          <label>{{ t("as.deny_access") }}</label>
+          <textarea class="form-control" name="DenyAccess" rows="3" placeholder="172.16.0.0/12">{{ policy.DenyAccess }}</textarea>
+          <small class="text-muted">{{ t("as.deny_access_hint") }}</small>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("as.dns_servers") }}</label>
+          <input type="text" class="form-control" name="DnsServers" value="{{ policy.DnsServers }}" placeholder="8.8.8.8, 1.0.0.1">
+        </div>
+        <div class="form-group col-md-6 d-flex align-items-center">
+          <div class="custom-control custom-switch mr-4 mt-3">
+            <input type="checkbox" class="custom-control-input" id="redirect-internet" name="RedirectInternet" {% if policy.RedirectInternet %}checked{% endif %}>
+            <label class="custom-control-label" for="redirect-internet">{{ t("as.redirect_internet") }}</label>
+          </div>
+          <div class="custom-control custom-switch mt-3">
+            <input type="checkbox" class="custom-control-input" id="interclient" name="Interclient" {% if policy.Interclient %}checked{% endif %}>
+            <label class="custom-control-label" for="interclient">{{ t("as.interclient") }}</label>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+      {% if not is_new %}
+      <button type="submit" formaction="/connection-policies/{{ policy.Id }}/delete" formmethod="post" class="btn btn-danger float-right" onclick="return confirm('{{ t("as.delete_policy_confirm") }}');">
+        <i class="fas fa-trash"></i> {{ t("Delete") }}
+      </button>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Create Group") if is_new else t("Edit Group") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="row">
+  <div class="col-lg-6">
+    <div class="card card-primary card-outline">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-user-friends"></i> {{ t("Create Group") if is_new else t("Edit Group") }}</h3>
+        <div class="card-tools"><a href="/groups" class="btn btn-sm btn-default"><i class="fas fa-arrow-left"></i> {{ t("Groups") }}</a></div>
+      </div>
+      <div class="card-body">
+        <form action="{{ '/groups/create' if is_new else '/groups/' ~ group.Id }}" method="post">
+          <div class="form-group">
+            <label>{{ t("Name") }}</label>
+            <input type="text" class="form-control" name="Name" value="{{ group.Name }}" required>
+          </div>
+          <div class="form-group">
+            <label>{{ t("as.description") }}</label>
+            <textarea class="form-control" name="Description" rows="3">{{ group.Description }}</textarea>
+          </div>
+          <div class="custom-control custom-checkbox mb-2">
+            <input type="checkbox" class="custom-control-input" id="group-admin" name="Admin" {% if group.Admin %}checked{% endif %}>
+            <label class="custom-control-label" for="group-admin">{{ t("as.admin_group") }}</label>
+          </div>
+          <div class="custom-control custom-checkbox mb-3">
+            <input type="checkbox" class="custom-control-input" id="group-locked" name="Locked" {% if group.Locked %}checked{% endif %}>
+            <label class="custom-control-label" for="group-locked">{{ t("as.locked") }}</label>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+          {% if not is_new %}
+          <button type="submit" formaction="/groups/{{ group.Id }}/delete" formmethod="post" class="btn btn-danger float-right" onclick="return confirm('{{ t("as.delete_group_confirm") }}');">
+            <i class="fas fa-trash"></i> {{ t("Delete") }}
+          </button>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+  {% if not is_new %}
+  <div class="col-lg-6">
+    <div class="card card-default">
+      <div class="card-header"><h3 class="card-title"><i class="fas fa-users"></i> {{ t("as.members") }} ({{ members | length }})</h3></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-striped mb-0">
+            <thead><tr><th>{{ t("Login") }}</th><th>{{ t("Name") }}</th><th>{{ t("Email") }}</th><th></th></tr></thead>
+            <tbody>
+              {% for u in members %}
+              <tr>
+                <td><a href="/users/{{ u.Id }}">{{ u.Login }}</a></td>
+                <td>{{ u.Name }}</td>
+                <td>{{ u.Email }}</td>
+                <td class="text-right"><a href="/users/{{ u.Id }}" class="btn btn-xs btn-primary"><i class="fas fa-edit"></i></a></td>
+              </tr>
+              {% endfor %}
+              {% if members | length == 0 %}
+              <tr><td colspan="4" class="text-center text-muted">{{ t("as.no_members") }}</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

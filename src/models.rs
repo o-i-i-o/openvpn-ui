@@ -17,6 +17,85 @@ pub struct User {
     pub created: String,
     pub updated: String,
     pub allowed: bool,
+    pub mfa_enabled: bool,
+    pub autologin: bool,
+    pub group_id: i64,
+    pub policy_id: i64,
+    pub description: String,
+    pub locked: bool,
+    #[serde(skip_serializing)]
+    pub mfa_secret: String,
+    pub cert_cn: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct Group {
+    pub id: i64,
+    pub name: String,
+    pub description: String,
+    pub admin: bool,
+    pub locked: bool,
+    pub created: String,
+    pub updated: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct AccessRule {
+    pub id: i64,
+    pub name: String,
+    pub description: String,
+    pub scope: String,
+    pub rule_type: String,
+    pub source_type: String,
+    pub source_value: String,
+    pub target_type: String,
+    pub target_value: String,
+    pub service: String,
+    pub port_range: String,
+    pub enabled: bool,
+    pub priority: i64,
+    pub created: String,
+    pub updated: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct ConnectionPolicy {
+    pub id: i64,
+    pub name: String,
+    pub description: String,
+    pub allow_access: String,
+    pub deny_access: String,
+    pub redirect_internet: bool,
+    pub dns_servers: String,
+    pub interclient: bool,
+    pub created: String,
+    pub updated: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct ConfigItem {
+    pub key: String,
+    pub value: String,
+    pub category: String,
+    pub label: String,
+    pub description: String,
+    pub value_type: String,
+    pub updated: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct ActivityEntry {
+    pub id: i64,
+    pub timestamp: String,
+    pub level: String,
+    pub category: String,
+    pub username: String,
+    pub message: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]

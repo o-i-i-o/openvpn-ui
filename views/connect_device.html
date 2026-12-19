@@ -1,0 +1,134 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Connect a Device") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="row">
+  <div class="col-lg-5">
+    <div class="card card-primary card-outline">
+      <div class="card-header"><h3 class="card-title"><i class="fas fa-laptop"></i> {{ t("as.connect_device") }}</h3></div>
+      <div class="card-body">
+        <p>{{ t("as.connect_device_intro") }}</p>
+        <dl class="row">
+          <dt class="col-sm-5">{{ t("as.server_address") }}</dt>
+          <dd class="col-sm-7"><strong>{{ Settings.ServerAddress }}</strong></dd>
+          <dt class="col-sm-5">{{ t("as.server_port") }}</dt>
+          <dd class="col-sm-7"><strong>{{ Settings.OpenVpnServerPort }}</strong></dd>
+          <dt class="col-sm-5">{{ t("as.protocol") }}</dt>
+          <dd class="col-sm-7"><strong>{{ Settings.Proto }}</strong></dd>
+          <dt class="col-sm-5">{{ t("as.cipher") }}</dt>
+          <dd class="col-sm-7"><strong>{{ Settings.Cipher }}</strong></dd>
+        </dl>
+        <a href="/certificate-management/client-certificates" class="btn btn-primary btn-sm">
+          <i class="fas fa-plus"></i> {{ t("as.create_client_certificate") }}
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card card-default">
+      <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-download"></i> {{ t("as.download_client_profile") }}</h3>
+        <div class="card-tools"><a href="/connect-device" class="btn btn-sm btn-default"><i class="fas fa-sync-alt"></i> {{ t("cert.refresh") }}</a></div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>{{ t("cert.col_name") }}</th><th>{{ t("cert.col_status") }}</th><th>{{ t("cert.col_ip") }}</th><th>{{ t("cert.col_expiration") }}</th><th></th></tr></thead>
+            <tbody>
+              {% for cert in certificates %}
+              {% set revoked = cert.EntryType == "R" %}
+              <tr>
+                <td><strong>{{ cert.Details.Name or cert.Details.CN }}</strong></td>
+                <td>
+                  {% if revoked %}<span class="badge badge-danger">{{ t("cert.status_revoked") }}</span>
+                  {% elif cert.IsExpired %}<span class="badge badge-dark">{{ t("cert.status_expired") }}</span>
+                  {% elif cert.IsExpiring %}<span class="badge badge-warning">{{ t("cert.status_expiring") }}</span>
+                  {% else %}<span class="badge badge-success">{{ t("cert.status_valid") }}</span>{% endif %}
+                </td>
+                <td>{{ cert.Details.LocalIP or "-" }}</td>
+                <td>{% if cert.ExpirationT != none %}{{ dateformat(cert.ExpirationT, "2006-01-02 15:04") }}{% else %}-{% endif %}</td>
+                <td class="text-right">
+                  {% if not revoked %}
+                  <a href="/certificates/{{ cert.Details.Name }}" class="btn btn-success btn-xs"><i class="fas fa-download"></i> .ovpn</a>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+              {% if certificates | length == 0 %}
+              <tr><td colspan="5" class="text-center text-muted">{{ t("cert.no_certificates") }}</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-default">
+  <div class="card-header">
+    <h3 class="card-title"><i class="fas fa-file-export"></i> {{ t("as.client_profile_template") }}</h3>
+  </div>
+  <div class="card-body">
+    <form action="/ov/clientconfig" method="post">
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("Connection Address") }}</label>
+          <input type="text" class="form-control" name="ServerAddress" value="{{ Settings.ServerAddress }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Connection Port") }}</label>
+          <input type="text" class="form-control" name="OpenVpnServerPort" value="{{ Settings.OpenVpnServerPort }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Proto") }}</label>
+          <input type="text" class="form-control" name="Proto" value="{{ Settings.Proto }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("Cipher") }}</label>
+          <input type="text" class="form-control" name="Cipher" value="{{ Settings.Cipher }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Auth") }}</label>
+          <input type="text" class="form-control" name="Auth" value="{{ Settings.Auth }}">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("Verbose") }}</label>
+          <input type="text" class="form-control" name="Verbose" value="{{ Settings.Verbose }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>Redirect Gateway</label>
+          <input type="text" class="form-control" name="RedirectGateway" value="{{ Settings.RedirectGateway }}">
+        </div>
+        <div class="form-group col-md-6">
+          <label>Remote Cert TLS</label>
+          <input type="text" class="form-control" name="RemoteCertTLS" value="{{ Settings.RemoteCertTLS }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>Auth User Pass</label>
+          <input type="text" class="form-control" name="AuthUserPass" value="{{ Settings.AuthUserPass }}">
+        </div>
+        <div class="form-group col-md-6">
+          <label>2FA Issuer</label>
+          <input type="text" class="form-control" name="TFAIssuer" value="{{ Settings.TFAIssuer }}">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+    <hr>
+    <h5><i class="fas fa-file-alt"></i> {{ t("as.generated_client_conf") }}</h5>
+    <pre class="bg-dark p-3 rounded" style="max-height:320px;overflow:auto">{{ ClientTemplate }}</pre>
+  </div>
+</div>
+{% endblock %}

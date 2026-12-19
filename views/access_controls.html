@@ -1,0 +1,220 @@
+{% extends "layout/base.html" %}
+
+{% block head %}
+<title>{{ t("Access Controls") }}</title>
+{% endblock %}
+
+{% block body %}
+{% include "common/alert.html" %}
+
+<div class="card card-primary card-outline card-outline-tabs">
+  <div class="card-header p-0 border-bottom-0">
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item"><a class="nav-link{% if tab == 'access-rules' %} active{% endif %}" href="/access-controls/access-rules">{{ t("nav.access_rules") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'global-rules' %} active{% endif %}" href="/access-controls/global-rules">{{ t("nav.global_rules") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'intergroup' %} active{% endif %}" href="/access-controls/intergroup">{{ t("nav.intergroup") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'internet-dns' %} active{% endif %}" href="/access-controls/internet-dns">{{ t("nav.internet_dns") }}</a></li>
+      <li class="nav-item"><a class="nav-link{% if tab == 'interclient' %} active{% endif %}" href="/access-controls/interclient">{{ t("nav.interclient") }}</a></li>
+    </ul>
+  </div>
+  <div class="card-body">
+
+  {% if tab == 'access-rules' or tab == 'global-rules' %}
+    {% set current = '/access-controls/' ~ tab %}
+    <p class="text-muted">
+      {% if tab == 'access-rules' %}{{ t("as.access_rules_hint") }}{% else %}{{ t("as.global_rules_hint") }}{% endif %}
+    </p>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>{{ t("Name") }}</th>
+            <th>{{ t("as.action") }}</th>
+            <th>{{ t("as.source") }}</th>
+            <th>{{ t("as.target") }}</th>
+            <th>{{ t("as.service") }}</th>
+            <th>{{ t("as.priority") }}</th>
+            <th>{{ t("as.enabled") }}</th>
+            <th class="text-right">{{ t("Actions") }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rule in rules %}
+          <tr>
+            <td><strong>{{ rule.Name }}</strong><br><small class="text-muted">{{ rule.Description }}</small></td>
+            <td>
+              {% if rule.RuleType == 'allow' %}<span class="badge badge-success">ALLOW</span>
+              {% else %}<span class="badge badge-danger">DENY</span>{% endif %}
+            </td>
+            <td>{{ rule.SourceType }}: {{ rule.SourceValue or "*" }}</td>
+            <td>{{ rule.TargetType }}: {{ rule.TargetValue or "*" }}</td>
+            <td>{{ rule.Service }}{% if rule.PortRange %} ({{ rule.PortRange }}){% endif %}</td>
+            <td>{{ rule.Priority }}</td>
+            <td>
+              {% if rule.Enabled %}<span class="badge badge-success">{{ t("as.yes") }}</span>
+              {% else %}<span class="badge badge-secondary">{{ t("as.no") }}</span>{% endif %}
+            </td>
+            <td class="text-right" style="white-space:nowrap">
+              <form action="/access-controls/rules/{{ rule.Id }}/toggle" method="post" style="display:inline">
+                <input type="hidden" name="Return" value="{{ current }}">
+                <button type="submit" class="btn btn-xs btn-warning"><i class="fas fa-power-off"></i></button>
+              </form>
+              <form action="/access-controls/rules/{{ rule.Id }}/delete" method="post" style="display:inline" onsubmit="return confirm('{{ t("as.delete_rule_confirm") }}');">
+                <input type="hidden" name="Return" value="{{ current }}">
+                <button type="submit" class="btn btn-xs btn-danger"><i class="fas fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if rules | length == 0 %}
+          <tr><td colspan="8" class="text-center text-muted">{{ t("as.no_rules") }}</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <hr>
+    <h5><i class="fas fa-plus-circle"></i> {{ t("as.add_rule") }}</h5>
+    <form action="/access-controls/rules/create" method="post">
+      <input type="hidden" name="Return" value="{{ current }}">
+      <input type="hidden" name="Scope" value="{{ 'global' if tab == 'global-rules' else 'group_user' }}">
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label>{{ t("Name") }}</label>
+          <input type="text" class="form-control" name="Name" required>
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("as.action") }}</label>
+          <select class="form-control" name="RuleType">
+            <option value="allow">ALLOW</option>
+            <option value="deny">DENY</option>
+          </select>
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("as.priority") }}</label>
+          <input type="number" class="form-control" name="Priority" value="100">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-3">
+          <label>{{ t("as.source_type") }}</label>
+          <select class="form-control" name="SourceType">
+            <option value="all">all</option>
+            <option value="group">group</option>
+            <option value="user">user</option>
+          </select>
+        </div>
+        <div class="form-group col-md-3">
+          <label>{{ t("as.source_value") }}</label>
+          <input type="text" class="form-control" name="SourceValue" list="source-values" placeholder="group or login">
+          <datalist id="source-values">
+            {% for g in groups %}<option value="{{ g.Name }}">{% endfor %}
+            {% for u in users %}<option value="{{ u.Login }}">{% endfor %}
+          </datalist>
+        </div>
+        <div class="form-group col-md-3">
+          <label>{{ t("as.target_type") }}</label>
+          <select class="form-control" name="TargetType">
+            <option value="subnet">subnet</option>
+            <option value="vpn">vpn</option>
+            <option value="internet">internet</option>
+          </select>
+        </div>
+        <div class="form-group col-md-3">
+          <label>{{ t("as.target_value") }}</label>
+          <input type="text" class="form-control" name="TargetValue" placeholder="10.0.0.0/24">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-3">
+          <label>{{ t("as.service") }}</label>
+          <select class="form-control" name="Service">
+            <option value="all">all</option>
+            <option value="tcp">tcp</option>
+            <option value="udp">udp</option>
+            <option value="icmp">icmp</option>
+          </select>
+        </div>
+        <div class="form-group col-md-3">
+          <label>{{ t("as.port_range") }}</label>
+          <input type="text" class="form-control" name="PortRange" placeholder="443 or 8000-9000">
+        </div>
+        <div class="form-group col-md-4">
+          <label>{{ t("as.description") }}</label>
+          <input type="text" class="form-control" name="Description">
+        </div>
+        <div class="form-group col-md-2 d-flex align-items-center">
+          <div class="custom-control custom-checkbox mt-4">
+            <input type="checkbox" class="custom-control-input" id="rule-enabled" name="Enabled" checked>
+            <label class="custom-control-label" for="rule-enabled">{{ t("as.enabled") }}</label>
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> {{ t("as.add_rule") }}</button>
+    </form>
+
+  {% elif tab == 'intergroup' %}
+    <p class="text-muted">{{ t("as.intergroup_hint") }}</p>
+    <form action="/access-controls/settings" method="post">
+      <input type="hidden" name="Tab" value="intergroup">
+      <div class="custom-control custom-switch mb-3">
+        <input type="checkbox" class="custom-control-input" id="intergroup-allow" name="intergroup.allow" {% if config["intergroup.allow"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="intergroup-allow">{{ t("as.intergroup_allow") }}</label>
+      </div>
+      <div class="form-group">
+        <label>{{ t("as.intergroup_rules") }}</label>
+        <textarea class="form-control" name="intergroup.rules" rows="6" placeholder="groupA -> groupB&#10;groupB -> groupA">{{ config["intergroup.rules"] }}</textarea>
+        <small class="text-muted">{{ t("as.intergroup_rules_hint") }}</small>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'internet-dns' %}
+    <p class="text-muted">{{ t("as.internet_dns_hint") }}</p>
+    <form action="/access-controls/settings" method="post">
+      <input type="hidden" name="Tab" value="internet-dns">
+      <div class="custom-control custom-switch mb-2">
+        <input type="checkbox" class="custom-control-input" id="internet-redirect" name="internet.redirect" {% if config["internet.redirect"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="internet-redirect">{{ t("as.internet_redirect") }}</label>
+      </div>
+      <div class="custom-control custom-switch mb-2">
+        <input type="checkbox" class="custom-control-input" id="internet-block-dns" name="internet.block_outside_dns" {% if config["internet.block_outside_dns"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="internet-block-dns">{{ t("as.block_outside_dns") }}</label>
+      </div>
+      <div class="custom-control custom-switch mb-3">
+        <input type="checkbox" class="custom-control-input" id="internet-block-web" name="internet.block_web" {% if config["internet.block_web"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="internet-block-web">{{ t("as.block_web") }}</label>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>{{ t("as.primary_dns") }}</label>
+          <input type="text" class="form-control" name="internet.dns1" value="{{ config['internet.dns1'] or '8.8.8.8' }}">
+        </div>
+        <div class="form-group col-md-6">
+          <label>{{ t("as.secondary_dns") }}</label>
+          <input type="text" class="form-control" name="internet.dns2" value="{{ config['internet.dns2'] or '1.0.0.1' }}">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+
+  {% elif tab == 'interclient' %}
+    <p class="text-muted">{{ t("as.interclient_hint") }}</p>
+    <form action="/access-controls/settings" method="post">
+      <input type="hidden" name="Tab" value="interclient">
+      <div class="custom-control custom-switch mb-3">
+        <input type="checkbox" class="custom-control-input" id="interclient-enable" name="interclient.enable" {% if config["interclient.enable"] == "true" %}checked{% endif %}>
+        <label class="custom-control-label" for="interclient-enable">{{ t("as.interclient_enable") }}</label>
+      </div>
+      <div class="form-group">
+        <label>{{ t("as.interclient_deny_groups") }}</label>
+        <input type="text" class="form-control" name="interclient.deny_groups" value="{{ config['interclient.deny_groups'] }}" placeholder="contractors,guests">
+        <small class="text-muted">{{ t("as.interclient_deny_hint") }}</small>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {{ t("Save") }}</button>
+    </form>
+  {% endif %}
+
+  </div>
+</div>
+{% endblock %}
