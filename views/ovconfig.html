@@ -16,12 +16,43 @@
   <form role="form" action="/ov/config" method="post">
 
     <div class="card-boddy">
-      <button type="button" style="width: 135px;" class="btn btn-primary" data-toggle="modal" data-target="#config-view-modal">{{ t("Edit config") }}</button> &nbsp; &nbsp;
-      <a href="javascript:$.MyAPP.Restart('SIGUSR1')" class="btn btn-warning btn-primary" style="width: 135px;" title="{{ t("Conditional Restart (SIGUSR1)") }}">{{ t("Restart Server") }}</a>
-      <span style="color:grey;"> {{ t("OpenVPN Server Conditional Restart will apply new configuration and re-initiate all active clients sessions.") }}</span>
+      <button type="button" style="width: 135px;" class="btn btn-primary" data-toggle="modal" data-target="#config-view-modal">{{ t("Edit config") }}</button>
     </div>
       <!-- /.card-body -->
   </form>
+  </div>
+</div>
+
+<div class="card card-warning" id="server-control">
+  <div class="card-header with-border">
+    <h3 class="card-title"><i class="fas fa-power-off"></i> {{ t("cert.server_control_title") }}</h3>
+  </div>
+  <div class="card-body">
+    <div class="form-group">
+      <a href="javascript:$.MyAPP.Restart('SIGUSR1')" class="btn btn-warning btn-sm" style="min-width: 150px;" title="{{ t("Conditional Restart (SIGUSR1)") }}">{{ t("Restart Server") }}</a>
+      <span class="text-muted ml-2">{{ t("OpenVPN Server Conditional Restart will apply new configuration and re-initiate all active clients sessions.") }}</span>
+    </div>
+    <div class="form-group">
+      <a href="/container/restart/openvpn-server" class="btn btn-danger btn-sm" style="min-width: 150px;" onclick="return confirm('{{ t("common.confirm_restart_container") }}');">{{ t("Restart Container") }}</a>
+      <span class="text-muted ml-2">{{ t("OpenVPN Container Restart to re-apply Firewall rules and restart OpenVPN Server. Will take more time than regular Restart.") }}</span>
+    </div>
+    <div class="form-group">
+      <a href="/container/restart/openvpn-ui" class="btn btn-danger btn-sm" style="min-width: 150px;" onclick="return confirm('{{ t("common.confirm_restart_container") }}');">{{ t("Restart UI Container") }}</a>
+      <span class="text-muted ml-2">{{ t("cert.restart_ui_hint") }}</span>
+    </div>
+    <hr>
+    <div class="form-group">
+      <a href="/pki/delete/remove_ovpn" class="btn btn-warning btn-sm" style="min-width: 150px;" onclick="return confirm('{{ t("common.confirm_remove_ovpn") }}');">{{ t("Remove OVPN files") }}</a>
+      <span class="text-muted ml-2">{{ t("cert.remove_ovpn_hint") }}</span>
+    </div>
+    <div class="form-group">
+      <a href="/pki/delete/remove_static_clients" class="btn btn-warning btn-sm" style="min-width: 150px;" onclick="return confirm('{{ t("common.confirm_remove_static_clients") }}');">{{ t("Remove Static Clients") }}</a>
+      <span class="text-muted ml-2">{{ t("cert.remove_static_clients_hint") }}</span>
+    </div>
+    <div class="form-group mb-0">
+      <a href="/pki/delete/remove_ovpn_db" class="btn btn-danger btn-sm" style="min-width: 150px;" onclick="return confirm('{{ t("common.confirm_remove_ovpn_db") }}');">{{ t("Drop OpenVPN DB") }}</a>
+      <span class="text-muted ml-2">{{ t("cert.remove_ovpn_db_hint") }}</span>
+    </div>
   </div>
 </div>
 

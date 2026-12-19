@@ -18,23 +18,14 @@
       <li {% if (RouterPattern == "/ov/config") %}class="dropdown-item"{% endif %}>
         <a href="/ov/config" class="dropdown-item">{{ t("OpenVPN Server") }}</a>
       </li>
-
-      <li {% if (RouterPattern == "/ov/clientconfig") %}class="dropdown-item"{% endif %}>
-        <a href="/ov/clientconfig" class="dropdown-item">{{ t("OpenVPN Client") }}</a>
-      </li>
-
-      <li {% if (RouterPattern == "/easyrsa/config") %}class="dropdown-item"{% endif %}>
-        <a href="/easyrsa/config" class="dropdown-item">{{ t("cert.pki_settings") }}</a>
-      </li>
-
-      <li {% if (RouterPattern == "/dangerzone") %}class="dropdown-item"{% endif %}>
-        <a href="/dangerzone" class="dropdown-item">{{ t("Maintenance") }}</a>
-      </li>
     </ul>
   </li>
   {% else %}
   {% endif %}
 
+  <li {% if (RouterPattern == "/users") %}class="nav-item"{% endif %}>
+    <a href="/users" class="nav-link">{{ t("User Management") }}</a>
+  </li>
 
   <li {% if (RouterPattern == "/certificates") %}class="nav-item"{% endif %}>
     <a href="/certificates" class="nav-link">{{ t("Certificates") }}</a>

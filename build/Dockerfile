@@ -34,9 +34,7 @@ RUN apk add --no-cache \
     bash \
     curl \
     jq \
-    oath-toolkit-oathtool \
-    openssl \
-    qrencode
+    oath-toolkit-oathtool
 
 COPY --from=builder /src/target/release/openvpn-ui /opt/openvpn-ui/openvpn-ui
 COPY views /opt/openvpn-ui/views

@@ -1111,28 +1111,6 @@ fn apply_client_config_form(
     set_str!(custom_conf_three, "CustomConfThree");
 }
 
-async fn render_ov_client(
-    state: &AppState,
-    ctx: &RequestCtx,
-    cfg: &OVClientConfig,
-    client_template: String,
-) -> Response {
-    let settings = current_settings(state).await;
-    render_page(
-        state,
-        ctx,
-        "ovclient.html",
-        "page.openvpn_client_configuration",
-        json!({
-            "Settings": cfg,
-            "BeeSettings": settings,
-            "ClientTemplate": client_template,
-            "RouterPattern": "/ov/clientconfig",
-        }),
-    )
-    .await
-}
-
 pub async fn ov_client_get(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
@@ -1143,16 +1121,7 @@ pub async fn ov_client_get(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    let settings = current_settings(state).await;
-    let cfg = db::get_client_config(&state.db)
-        .await
-        .ok()
-        .flatten()
-        .unwrap_or_else(db::fallback_client_config);
-    let client_template =
-        std::fs::read_to_string(PathBuf::from(&settings.ov_config_path).join("config/client.conf"))
-            .unwrap_or_default();
-    render_ov_client(state, &ctx, &cfg, client_template).await
+    redirect(&ctx.token, "/users")
 }
 
 pub async fn ov_client_post(
@@ -1181,8 +1150,7 @@ pub async fn ov_client_post(
         state
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string());
-        let client_template = std::fs::read_to_string(&dest_path).unwrap_or_default();
-        return render_ov_client(state, &ctx, &cfg, client_template).await;
+        return redirect(&ctx.token, "/users");
     }
 
     if let Err(err) = save_client_config(state, &cfg).await {
@@ -1204,8 +1172,7 @@ pub async fn ov_client_post(
             ),
         }
     }
-    let client_template = std::fs::read_to_string(&dest_path).unwrap_or_default();
-    render_ov_client(state, &ctx, &cfg, client_template).await
+    redirect(&ctx.token, "/users")
 }
 
 pub async fn ov_client_edit(
@@ -1233,13 +1200,7 @@ pub async fn ov_client_edit(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    let cfg = db::get_client_config(&state.db)
-        .await
-        .ok()
-        .flatten()
-        .unwrap_or_else(db::fallback_client_config);
-    let client_template = std::fs::read_to_string(&dest_path).unwrap_or_default();
-    render_ov_client(state, &ctx, &cfg, client_template).await
+    redirect(&ctx.token, "/users")
 }
 
 // ---------------------------------------------------------------------------
@@ -1278,20 +1239,6 @@ fn apply_easyrsa_form(cfg: &mut EasyRSAConfig, form: &std::collections::HashMap<
     set_i64!(easy_rsa_crl_days, "EasyRSACrlDays");
 }
 
-async fn render_easyrsa(state: &AppState, ctx: &RequestCtx, cfg: &EasyRSAConfig) -> Response {
-    render_page(
-        state,
-        ctx,
-        "easyrsavar.html",
-        "page.easyrsa_vars",
-        json!({
-            "Settings": cfg,
-            "RouterPattern": "/easyrsa/config",
-        }),
-    )
-    .await
-}
-
 pub async fn easyrsa_get(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
@@ -1302,12 +1249,7 @@ pub async fn easyrsa_get(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    let cfg = db::get_easyrsa_config(&state.db)
-        .await
-        .ok()
-        .flatten()
-        .unwrap_or_else(db::fallback_easyrsa_config);
-    render_easyrsa(state, &ctx, &cfg).await
+    redirect(&ctx.token, "/certificates")
 }
 
 pub async fn easyrsa_post(
@@ -1337,7 +1279,7 @@ pub async fn easyrsa_post(
             .sessions
             .push_flash(&ctx.token, "success", "flash.settings_updated", vec![]);
     }
-    render_easyrsa(state, &ctx, &cfg).await
+    redirect(&ctx.token, "/certificates")
 }
 
 // ---------------------------------------------------------------------------
@@ -1391,6 +1333,52 @@ async fn render_certificates(state: &AppState, ctx: &RequestCtx, validation: Val
             certs::Inventory::default()
         }
     };
+    let server_cert = inventory
+        .certificates
+        .iter()
+        .find(|cert| cert.purpose == "server")
+        .cloned();
+    let admin_cert = inventory
+        .certificates
+        .iter()
+        .find(|cert| cert.purpose == "admin")
+        .cloned();
+    let easyrsa = db::get_easyrsa_config(&state.db)
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or_else(db::fallback_easyrsa_config);
+    render_page(
+        state,
+        ctx,
+        "certificates.html",
+        "page.certificates",
+        json!({
+            "server_cert": server_cert,
+            "admin_cert": admin_cert,
+            "ca": inventory.ca,
+            "EasyRSA": easyrsa,
+            "validation": validation,
+            "RouterPattern": "/certificates",
+        }),
+    )
+    .await
+}
+
+async fn render_users(state: &AppState, ctx: &RequestCtx, validation: Value) -> Response {
+    let settings = current_settings(state).await;
+    let inventory = match certs::inventory(state).await {
+        Ok(inventory) => inventory,
+        Err(err) => {
+            tracing::warn!(%err, "unable to build user certificate inventory");
+            certs::Inventory::default()
+        }
+    };
+    let certificates: Vec<_> = inventory
+        .certificates
+        .into_iter()
+        .filter(|cert| cert.purpose == "client")
+        .collect();
     let easyrsa = db::get_easyrsa_config(&state.db)
         .await
         .ok()
@@ -1401,18 +1389,23 @@ async fn render_certificates(state: &AppState, ctx: &RequestCtx, validation: Val
         .ok()
         .flatten()
         .unwrap_or_else(db::fallback_client_config);
+    let client_template =
+        std::fs::read_to_string(PathBuf::from(&settings.ov_config_path).join("config/client.conf"))
+            .unwrap_or_default();
     render_page(
         state,
         ctx,
-        "certificates.html",
-        "page.certificates",
+        "users.html",
+        "page.user_management",
         json!({
-            "certificates": inventory.certificates,
-            "ca": inventory.ca,
+            "certificates": certificates,
             "EasyRSA": easyrsa,
+            "Settings": client_cfg.clone(),
             "SettingsC": client_cfg,
+            "BeeSettings": settings,
+            "ClientTemplate": client_template,
             "validation": validation,
-            "RouterPattern": "/certificates",
+            "RouterPattern": "/users",
         }),
     )
     .await
@@ -1431,7 +1424,20 @@ pub async fn certificates_get(
     render_certificates(state, &ctx, Value::Null).await
 }
 
-pub async fn certificates_post(
+pub async fn users_get(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    render_users(state, &ctx, Value::Null).await
+}
+
+pub async fn users_post(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
     jar: CookieJar,
@@ -1449,7 +1455,7 @@ pub async fn certificates_post(
         errors.push(("Name", "Required", required_error(&ctx.locale)));
     }
     if !errors.is_empty() {
-        return render_certificates(state, &ctx, validation_value(&ctx.locale, errors)).await;
+        return render_users(state, &ctx, validation_value(&ctx.locale, errors)).await;
     }
     let params = CreateCertParams {
         name: name.clone(),
@@ -1475,7 +1481,41 @@ pub async fn certificates_post(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    render_users(state, &ctx, Value::Null).await
+}
+
+pub async fn users_import(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    body: Bytes,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    let form = parse_form(&body);
+    let name = field_string(&form, "Name");
+    let cert_pem = field_string(&form, "CertPem");
+    let key_pem = field_string(&form, "KeyPem");
+    match certs::import_certificate(
+        state,
+        LeafPurpose::Client,
+        &name,
+        cert_pem.as_bytes(),
+        &key_pem,
+    )
+    .await
+    {
+        Ok(()) => state
+            .sessions
+            .push_flash(&ctx.token, "success", "flash.cert_imported", vec![]),
+        Err(err) => state
+            .sessions
+            .push_flash_message(&ctx.token, "error", err.to_string()),
+    }
+    render_users(state, &ctx, Value::Null).await
 }
 
 pub async fn certificates_download(
@@ -1545,15 +1585,20 @@ pub async fn certificates_image(
         return plain_text(&ctx.token, StatusCode::NOT_FOUND, "Image not found");
     }
     let settings = current_settings(state).await;
-    let path = PathBuf::from(&settings.ov_config_path)
-        .join("clients")
-        .join(format!("{image_name}.png"));
+    let clients_dir = PathBuf::from(&settings.ov_config_path).join("clients");
+    let svg_path = clients_dir.join(format!("{image_name}.svg"));
+    let png_path = clients_dir.join(format!("{image_name}.png"));
+    let (path, content_type) = if svg_path.exists() {
+        (svg_path, "image/svg+xml")
+    } else {
+        (png_path, "image/png")
+    };
     match std::fs::read(&path) {
         Ok(data) => {
             let mut response = (StatusCode::OK, data).into_response();
             response
                 .headers_mut()
-                .insert(CONTENT_TYPE, HeaderValue::from_static("image/png"));
+                .insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
             attach_session(response, &ctx.token)
         }
         Err(_) => plain_text(&ctx.token, StatusCode::NOT_FOUND, "Image not found"),
@@ -1575,7 +1620,7 @@ pub async fn certificates_restart(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string());
     }
-    redirect(&ctx.token, "/certificates")
+    redirect(&ctx.token, "/ov/config")
 }
 
 pub async fn certificates_revoke(
@@ -1600,7 +1645,7 @@ pub async fn certificates_revoke(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    render_users(state, &ctx, Value::Null).await
 }
 
 pub async fn certificates_burn(
@@ -1625,7 +1670,7 @@ pub async fn certificates_burn(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    render_users(state, &ctx, Value::Null).await
 }
 
 pub async fn certificates_renew(
@@ -1650,7 +1695,7 @@ pub async fn certificates_renew(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    render_users(state, &ctx, Value::Null).await
 }
 
 fn pem_download(token: &str, filename: &str, data: Vec<u8>) -> Response {
@@ -1752,6 +1797,22 @@ pub async fn certificates_server_generate(
     render_certificates(state, &ctx, Value::Null).await
 }
 
+pub async fn certificates_server_download(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    match certs::server_cert_pem(state).await {
+        Ok(data) => pem_download(&ctx.token, "server.crt", data),
+        Err(err) => plain_text(&ctx.token, StatusCode::NOT_FOUND, &err.to_string()),
+    }
+}
+
 pub async fn certificates_admin_generate(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
@@ -1834,7 +1895,7 @@ pub async fn certificates_import(
             "error",
             "invalid certificate purpose".to_string(),
         );
-        return render_certificates(state, &ctx, Value::Null).await;
+        return redirect(&ctx.token, "/certificates");
     };
     let name = field_string(&form, "Name");
     let cert_pem = field_string(&form, "CertPem");
@@ -1847,23 +1908,17 @@ pub async fn certificates_import(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_certificates(state, &ctx, Value::Null).await
+    if matches!(purpose, LeafPurpose::Client) {
+        redirect(&ctx.token, "/users")
+    } else {
+        redirect(&ctx.token, "/certificates")
+    }
 }
 
 // ---------------------------------------------------------------------------
 // Maintenance / Danger zone
 // ---------------------------------------------------------------------------
 
-async fn render_maintenance(state: &AppState, ctx: &RequestCtx) -> Response {
-    render_page(
-        state,
-        ctx,
-        "maintenance.html",
-        "page.maintenance",
-        json!({ "RouterPattern": "/dangerzone" }),
-    )
-    .await
-}
 
 pub async fn danger_get(
     State(state): State<Arc<AppState>>,
@@ -1875,7 +1930,7 @@ pub async fn danger_get(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    render_maintenance(state, &ctx).await
+    redirect(&ctx.token, "/ov/config")
 }
 
 pub async fn pki_delete(
@@ -1890,14 +1945,21 @@ pub async fn pki_delete(
         return redirect(&ctx.token, "/login");
     }
     match certs::delete_pki(state, &name).await {
-        Ok(()) => state
-            .sessions
-            .push_flash(&ctx.token, "success", "flash.pki_deleted", vec![name]),
+        Ok(()) => state.sessions.push_flash(
+            &ctx.token,
+            "success",
+            "flash.pki_deleted",
+            vec![name.clone()],
+        ),
         Err(err) => state
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_maintenance(state, &ctx).await
+    if name == "remove_pki" || name == "remove_all" {
+        redirect(&ctx.token, "/certificates")
+    } else {
+        redirect(&ctx.token, "/ov/config")
+    }
 }
 
 pub async fn pki_init(
@@ -1921,7 +1983,7 @@ pub async fn pki_init(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_maintenance(state, &ctx).await
+    redirect(&ctx.token, "/certificates")
 }
 
 pub async fn container_restart(
@@ -1946,7 +2008,7 @@ pub async fn container_restart(
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
     }
-    render_maintenance(state, &ctx).await
+    redirect(&ctx.token, "/ov/config")
 }
 
 // ---------------------------------------------------------------------------

@@ -236,9 +236,15 @@ fn build_router(state: Arc<AppState>) -> Router {
         )
         .route("/dangerzone", get(handlers::danger_get))
         .route("/logs", get(handlers::logs_get))
+        .route("/certificates", get(handlers::certificates_get))
         .route(
-            "/certificates",
-            get(handlers::certificates_get).post(handlers::certificates_post),
+            "/users",
+            get(handlers::users_get).post(handlers::users_post),
+        )
+        .route("/users/import", post(handlers::users_import))
+        .route(
+            "/certificates/server/download",
+            get(handlers::certificates_server_download),
         )
         .route(
             "/certificates/ca/generate",

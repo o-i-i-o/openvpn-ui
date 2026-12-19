@@ -301,25 +301,33 @@ pub fn validate_ca(cert_pem: &[u8], key_pem: Option<&str>) -> Result<()> {
     Ok(())
 }
 
+fn pkcs1_rsa_to_pkcs8_pem(key_pem: &str) -> Result<String> {
+    let block = ::pem::parse(key_pem).map_err(|e| anyhow!("invalid private key PEM: {e}"))?;
+    if block.tag() != "RSA PRIVATE KEY" {
+        bail!("unsupported legacy private key PEM type: {}", block.tag());
+    }
+    let rsa_oid = pkcs8::ObjectIdentifier::new_unwrap("1.2.840.113549.1.1.1");
+    let algorithm = pkcs8::AlgorithmIdentifierRef {
+        oid: rsa_oid,
+        parameters: Some(pkcs8::der::asn1::AnyRef::NULL),
+    };
+    let key_octets = pkcs8::der::asn1::OctetStringRef::new(block.contents())
+        .map_err(|e| anyhow!("unable to wrap PKCS#1 key: {e}"))?;
+    let info = pkcs8::PrivateKeyInfoRef::new(algorithm, &key_octets);
+    let der = pkcs8::der::Encode::to_der(&info)
+        .map_err(|e| anyhow!("unable to encode PKCS#8 key: {e}"))?;
+    Ok(::pem::encode(&::pem::Pem::new("PRIVATE KEY", der)))
+}
+
 fn parse_key_pair(key_pem: &str) -> Result<KeyPair> {
     if let Ok(key_pair) = KeyPair::from_pem(key_pem) {
         return Ok(key_pair);
     }
     // Legacy EasyRSA/OpenSSL installations may still store PKCS#1 RSA keys.
-    // Convert them to PKCS#8 with the system openssl binary before retrying.
-    let mut child = std::process::Command::new("openssl")
-        .args(["pkey", "-outform", "PEM"])
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped())
-        .spawn()
-        .context("unable to parse private key and openssl is unavailable")?;
-    if let Some(stdin) = child.stdin.as_mut() {
-        let _ = stdin.write_all(key_pem.as_bytes());
-    }
-    let output = child.wait_with_output()?;
-    if output.status.success() {
-        if let Ok(key_pair) = KeyPair::from_pem(&String::from_utf8_lossy(&output.stdout)) {
+    // Wrap them into PKCS#8 in-process (no external openssl binary).
+    if key_pem.contains("BEGIN RSA PRIVATE KEY") {
+        let converted = pkcs1_rsa_to_pkcs8_pem(key_pem)?;
+        if let Ok(key_pair) = KeyPair::from_pem(&converted) {
             return Ok(key_pair);
         }
     }
@@ -447,43 +455,34 @@ pub fn write_cert_file(path: &Path, contents: &[u8]) -> Result<()> {
     write_atomic(path, contents, 0o644)
 }
 
+/// Encrypt an unencrypted PKCS#8 PEM private key using PBES2
+/// (scrypt + AES-256-CBC, OpenSSL 3 / OpenVPN compatible).
+fn encrypt_private_key_pem(contents: &str, passphrase: &str) -> Result<String> {
+    let (label, document) = pkcs8::SecretDocument::from_pem(contents)
+        .map_err(|e| anyhow!("invalid private key PEM: {e}"))?;
+    if label != "PRIVATE KEY" {
+        bail!("expected an unencrypted PKCS#8 PRIVATE KEY PEM, got {label}");
+    }
+    let info = pkcs8::PrivateKeyInfoRef::try_from(document.as_bytes())
+        .map_err(|e| anyhow!("invalid PKCS#8 private key: {e}"))?;
+    let encrypted = info
+        .encrypt(passphrase.as_bytes())
+        .map_err(|e| anyhow!("unable to encrypt private key: {e}"))?;
+    let pem = encrypted
+        .to_pem("ENCRYPTED PRIVATE KEY", pkcs8::LineEnding::LF)
+        .map_err(|e| anyhow!("unable to encode encrypted private key: {e}"))?;
+    Ok(pem.to_string())
+}
+
 /// Write a private key with 0600 permissions. If `passphrase` is non-empty,
-/// the PKCS#8 PEM is encrypted via the system `openssl` binary.
+/// the PKCS#8 PEM is encrypted in-process with RustCrypto `pkcs8`/`pkcs5`.
 pub fn write_key_file(path: &Path, contents: &str, passphrase: Option<&str>) -> Result<()> {
     let passphrase = passphrase.unwrap_or("").trim();
     if passphrase.is_empty() {
         return write_atomic(path, contents.as_bytes(), 0o600);
     }
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    let temp = path.with_file_name(format!(".{}.{}.tmp", path.file_name().and_then(|n| n.to_str()).unwrap_or("key"), uuid::Uuid::new_v4()));
-    write_atomic(&temp, contents.as_bytes(), 0o600)?;
-    let output = std::process::Command::new("openssl")
-        .args([
-            "pkcs8",
-            "-topk8",
-            "-v2",
-            "aes-256-cbc",
-            "-in",
-            temp.to_str().unwrap_or_default(),
-            "-out",
-            path.to_str().unwrap_or_default(),
-            "-passout",
-            "env:OPENVPN_UI_KEY_PASS",
-        ])
-        .env("OPENVPN_UI_KEY_PASS", passphrase)
-        .output();
-    let _ = fs::remove_file(&temp);
-    let output = output.context("unable to execute openssl for private key encryption")?;
-    if !output.status.success() {
-        bail!(
-            "openssl key encryption failed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        );
-    }
-    let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o600));
-    Ok(())
+    let encrypted = encrypt_private_key_pem(contents, passphrase)?;
+    write_atomic(path, encrypted.as_bytes(), 0o600)
 }
 
 fn load_ca(paths: &PkiPaths) -> Result<(String, String)> {
@@ -708,25 +707,20 @@ pub fn write_ta_key(paths: &PkiPaths, contents: &str) -> Result<()> {
     write_atomic(&paths.ta_key(), contents.as_bytes(), 0o600)
 }
 
-/// Generate Diffie-Hellman parameters using the system `openssl` binary.
+/// Built-in 2048-bit DH parameters for legacy OpenVPN configs that still use
+/// `dh pki/dh.pem`. New configs default to `dh none` (ECDHE).
+const BUILTIN_DH_PARAMS: &str = "-----BEGIN DH PARAMETERS-----\n\
+MIIBDAKCAQEAiWFhhkV74DItn4k9W8YPz/80ep6qZuYCJrHBtDSFzofAI2uD0nOz\n\
+1Ky4x8mlzbtVaKP7CSv3d3Hj24zSeG2wgaLVWtV8qsImSG0okwqG+SaFTiuI12M6\n\
+13zFVxJZCle518cqDoCGhg0FwW7WK//S1JwQJn5ty14Wb8Joif3wY+XhDcQIsZ/R\n\
+b+yUaa9YnqGVZLLmrTpJHlQ89Mv6PuTVUDJGcxyYPsdFa1cvf3GI6pCkUxwwHPRZ\n\
+s10yy0gLfk82a6kNQ53z/XBAVGw2fgePUGgX0P4rp/A+JL8RyB13gc8UrsSY8nH3\n\
+ePy7j/pISs1+IRzDB6tatsXr73y7xa3c/wIBAgICAOE=\n\
+-----END DH PARAMETERS-----\n";
+
+/// Write built-in 2048-bit DH parameters without external tools.
 pub fn generate_dh_params(paths: &PkiPaths) -> Result<()> {
-    let output = std::process::Command::new("openssl")
-        .args([
-            "dhparam",
-            "-out",
-            paths.dh_pem().to_str().unwrap_or_default(),
-            "2048",
-        ])
-        .output()
-        .context("unable to execute openssl dhparam")?;
-    if !output.status.success() {
-        bail!(
-            "openssl dhparam failed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        );
-    }
-    let _ = fs::set_permissions(paths.dh_pem(), fs::Permissions::from_mode(0o644));
-    Ok(())
+    write_atomic(&paths.dh_pem(), BUILTIN_DH_PARAMS.as_bytes(), 0o644)
 }
 
 /// Parse the current CA certificate metadata.

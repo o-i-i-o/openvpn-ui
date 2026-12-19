@@ -7,11 +7,11 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::LazyLock;
 
 use anyhow::{Context, Result, bail};
 use chrono::{DateTime, Duration, NaiveDateTime, TimeZone, Utc};
+use fast_qr::convert::Builder as _;
 use serde::Serialize;
 use tokio::sync::Mutex;
 
@@ -381,10 +381,14 @@ pub async fn inventory(state: &AppState) -> Result<Inventory> {
             continue;
         }
         let has_qr = !entry.details.name.trim().is_empty()
-            && Path::new(&settings.ov_config_path)
+            && (Path::new(&settings.ov_config_path)
                 .join("clients")
-                .join(format!("{}.png", entry.details.name.trim()))
-                .exists();
+                .join(format!("{}.svg", entry.details.name.trim()))
+                .exists()
+                || Path::new(&settings.ov_config_path)
+                    .join("clients")
+                    .join(format!("{}.png", entry.details.name.trim()))
+                    .exists());
         certificates.push(cert_from_entry(entry, "client", has_qr));
     }
 
@@ -495,17 +499,27 @@ fn setup_two_factor(
     if let Err(err) = std::fs::write(&secrets, content) {
         tracing::warn!(%err, "unable to update oath.secrets");
     }
-    let png = clients_dir.join(format!("{name}.png"));
-    match Command::new("qrencode").arg("-o").arg(&png).arg(&qr_string).status() {
-        Ok(status) if status.success() => {}
-        Ok(status) => tracing::warn!(%status, "qrencode failed for 2FA QR"),
-        Err(err) => tracing::warn!(%err, "qrencode not available; skipping 2FA QR"),
+    let _ = std::fs::remove_file(clients_dir.join(format!("{name}.png")));
+    let qr = match fast_qr::QRBuilder::new(qr_string).build() {
+        Ok(qr) => qr,
+        Err(err) => {
+            tracing::warn!(%err, name, "unable to build 2FA QR code");
+            return;
+        }
+    };
+    let svg = fast_qr::convert::svg::SvgBuilder::default()
+        .margin(2)
+        .to_str(&qr);
+    let svg_path = clients_dir.join(format!("{name}.svg"));
+    if let Err(err) = std::fs::write(&svg_path, svg) {
+        tracing::warn!(%err, path = %svg_path.display(), "unable to write 2FA QR SVG");
     }
     let _ = state;
 }
 
 fn remove_two_factor(settings: &Settings, name: &str, tfa_name: &str) {
     let clients_dir = Path::new(&settings.ov_config_path).join("clients");
+    let _ = std::fs::remove_file(clients_dir.join(format!("{name}.svg")));
     let _ = std::fs::remove_file(clients_dir.join(format!("{name}.png")));
     let tfa_name = tfa_name.trim();
     if tfa_name.is_empty() || tfa_name.eq_ignore_ascii_case("none") {
@@ -1084,6 +1098,13 @@ pub async fn admin_cert_pem(state: &AppState) -> Result<Vec<u8>> {
     let paths = paths_of(&settings);
     std::fs::read(paths.admin_cert())
         .with_context(|| format!("admin certificate not found at {}", paths.admin_cert().display()))
+}
+
+pub async fn server_cert_pem(state: &AppState) -> Result<Vec<u8>> {
+    let settings = settings_of(state);
+    let paths = paths_of(&settings);
+    std::fs::read(paths.server_cert())
+        .with_context(|| format!("server certificate not found at {}", paths.server_cert().display()))
 }
 
 /// Maintenance initialization actions.

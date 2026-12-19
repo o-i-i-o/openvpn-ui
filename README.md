@@ -28,8 +28,8 @@ Quick to deploy and easy to use, makes work with small OpenVPN environments a br
 * Updated infrustracture:
   * Alpine Linux as fastest and secure base image
   * Rust 1.88+ backend built with axum, Tokio and SQLite
-  * Built-in Rust PKI (rcgen) — EasyRSA is no longer required
-  * Openssl 3.X (used for DH parameter generation and private-key encryption)
+  * Built-in Rust PKI (rcgen + RustCrypto pkcs8/pkcs5) — EasyRSA, openssl CLI and qrencode are no longer required
+  * Modern ECDHE (`dh none`) by default; legacy 2048-bit DH parameters are built in
   * OpenVPN 2.5.8 Server is fully compatible
     * Compatible OpenVPN Server images can be found on Docker Hub - [d3vilh/openvpn-server:latest](https://hub.docker.com/r/d3vilh/openvpn-server)
     * As well as Openvpn-UI itself - [d3vilh/openvpn-ui:latest](https://hub.docker.com/r/d3vilh/openvpn-ui)
@@ -262,7 +262,7 @@ cd openvpn-ui/build
 
 After the build and installation is complete:
 1. Copy the `target/release/openvpn-ui` binary, together with `views/`, `static/`, `locales/`, `conf/` and the helper scripts from `build/assets/` to your deployment directory.
-2. Place the helper scripts in `/opt/scripts` (or point `OPENVPN_UI_SCRIPTS_DIR` to their directory) and make sure `bash`, `openssl`, `curl`, `jq`, `oathtool` and `qrencode` are available.
+2. Place the helper scripts in `/opt/scripts` (or point `OPENVPN_UI_SCRIPTS_DIR` to their directory) and make sure `bash`, `curl`, `jq` and `oathtool` are available (openssl and qrencode are no longer needed by the UI).
 3. Create a `db` directory in the same directory where you run OpenVPN-UI (`DbPath` defaults to `./db/data.db`).
 4. Update `OpenVpnPath` with the real location of your OpenVPN server config (`/etc/openvpn`) in `conf/app.conf`.
 5. On the first run set `OPENVPN_ADMIN_USERNAME` and `OPENVPN_ADMIN_PASSWORD` environment variables to create an admin user with a secret password:

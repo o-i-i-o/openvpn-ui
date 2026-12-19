@@ -644,7 +644,7 @@ cert.gen_crl_hint: '根据索引和吊销历史重新生成 crl.pem。'
 cert.init_pki_hint: '创建 PKI 目录结构及空的 index.txt。'
 cert.build_ca_hint: '生成根 CA 证书和私钥。'
 cert.build_server_hint: '生成 OpenVPN 服务端证书和私钥。'
-cert.gen_dh_hint: '使用 openssl 生成 2048 位 Diffie-Hellman 参数文件，可能需要'
+cert.gen_dh_hint: '将内置的 2048 位 DH 参数写入 pki/dh.pem（兼容旧配置；新配置默认使用 dh none）。'
 cert.gen_ta_hint: '生成新的 OpenVPN tls-crypt 静态密钥 (ta.key)。'
 cert.init_all_hint: '一次性创建 PKI 目录、CA、服务端证书、ta.key、dh.pem 和 CRL。'
 flash.ca_generated: CA 已生成
@@ -653,3 +653,28 @@ flash.server_generated: 服务端证书已生成
 flash.admin_generated: 管理界面证书已生成
 flash.admin_deleted: 管理界面证书已删除
 flash.cert_imported: 证书已导入
+User Management: 用户管理
+page.user_management: 用户配置管理
+cert.user_cert_title: VPN 用户证书
+cert.server_cert_title: OpenVPN 服务端证书
+cert.server_cert_missing: 尚未生成服务端证书，请初始化 PKI 或生成服务端证书。
+cert.admin_cert_title: OpenVPN-UI 管理证书
+cert.admin_cert_missing: 尚未生成管理界面证书。
+cert.pki_maintenance: PKI 维护
+cert.delete_pki_hint: 删除 CA、服务端、客户端及管理证书、CRL、索引和相关 PKI 文件。
+cert.delete_all_hint: 删除 PKI 以及所有已生成的 .ovpn 和静态客户端文件。
+Delete ALL: 全部删除
+Drop OpenVPN DB: 删除 OpenVPN 数据库
+Remove OVPN files: 清理 OVPN 文件
+Remove Static Clients: 清理静态客户端
+Restart UI Container: 重启 UI 容器
+cert.server_control_title: 服务端控制与数据清理
+cert.restart_ui_hint: 重启 OpenVPN-UI 容器（网页界面会短暂断开后恢复）。
+cert.remove_ovpn_hint: 删除所有已生成的客户端 .ovpn 文件。
+cert.remove_static_clients_hint: 删除所有静态客户端 IP 分配文件。
+cert.remove_ovpn_db_hint: 删除 OpenVPN 路径下的服务端数据库文件。
+common.confirm_delete_pki: 确定删除 PKI（包含 CA、服务端/客户端证书及 CRL）？
+common.confirm_delete_all: 确定删除 PKI 及所有已生成的客户端配置文件？
+common.confirm_restart_container: 确定重启该容器？
+common.confirm_remove_static_clients: 确定清理所有静态客户端 IP 文件？
+common.confirm_remove_ovpn_db: 确定删除 OpenVPN 服务端数据库文件？

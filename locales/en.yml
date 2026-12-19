@@ -662,7 +662,7 @@ cert.gen_crl_hint: 'Regenerate crl.pem from the index and revocation history.'
 cert.init_pki_hint: 'Create the PKI directory structure and an empty index.txt.'
 cert.build_ca_hint: 'Generate the root CA certificate and private key.'
 cert.build_server_hint: 'Generate the OpenVPN server certificate and private key.'
-cert.gen_dh_hint: 'Generate a 2048-bit Diffie-Hellman parameter file with openssl. This may take'
+cert.gen_dh_hint: 'Write the built-in 2048-bit DH parameters to pki/dh.pem (for legacy configs; new configs use dh none).'
 cert.gen_ta_hint: 'Generate a new OpenVPN tls-crypt static key (ta.key).'
 cert.init_all_hint: 'Create PKI directories, CA, server certificate, ta.key, dh.pem and CRL in one step.'
 flash.ca_generated: CA generated
@@ -671,3 +671,28 @@ flash.server_generated: Server certificate generated
 flash.admin_generated: UI certificate generated
 flash.admin_deleted: UI certificate deleted
 flash.cert_imported: Certificate imported
+User Management: User Management
+page.user_management: User Management
+cert.user_cert_title: VPN User Certificates
+cert.server_cert_title: OpenVPN Server Certificate
+cert.server_cert_missing: No server certificate yet. Initialize the PKI or generate the server certificate.
+cert.admin_cert_title: OpenVPN-UI Management Certificate
+cert.admin_cert_missing: No management UI certificate yet.
+cert.pki_maintenance: PKI Maintenance
+cert.delete_pki_hint: Delete the CA, server, client and UI certificates, CRL, index and related PKI files.
+cert.delete_all_hint: Delete the PKI and all generated .ovpn and static client files.
+Delete ALL: Delete ALL
+Drop OpenVPN DB: Drop OpenVPN DB
+Remove OVPN files: Remove OVPN files
+Remove Static Clients: Remove Static Clients
+Restart UI Container: Restart UI Container
+cert.server_control_title: Server Control and Data Cleanup
+cert.restart_ui_hint: Restart the OpenVPN-UI container (web interface will reconnect shortly).
+cert.remove_ovpn_hint: Delete all generated client .ovpn files.
+cert.remove_static_clients_hint: Delete all static client IP assignments.
+cert.remove_ovpn_db_hint: Delete the OpenVPN server database file under the OpenVPN path.
+common.confirm_delete_pki: Delete the PKI, including CA, server and client certificates and CRL?
+common.confirm_delete_all: Delete the PKI and all generated client configuration files?
+common.confirm_restart_container: Restart this container?
+common.confirm_remove_static_clients: Remove all static client IP files?
+common.confirm_remove_ovpn_db: Drop the OpenVPN server database file?

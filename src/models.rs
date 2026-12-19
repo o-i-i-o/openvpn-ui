@@ -119,7 +119,7 @@ impl OVConfig {
             cert: "pki/issued/server.crt".into(),
             key: "pki/private/server.key".into(),
             crl: "pki/crl.pem".into(),
-            dh: "pki/dh.pem".into(),
+            dh: "none".into(),
             tls_control_channel: "tls-crypt pki/ta.key".into(),
             tls_min_version: "tls-version-min 1.2".into(),
             tls_remote_cert: "remote-cert-tls client".into(),
