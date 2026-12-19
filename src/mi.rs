@@ -134,6 +134,9 @@ impl Client {
             match fields[0] {
                 "TITLE" if fields.len() > 1 => status.title = fields[1].to_string(),
                 "TIME" if fields.len() > 1 => status.time = fields[1].to_string(),
+                "GLOBAL_STATS" if fields.len() > 2 && fields[1] == "dco_enabled" => {
+                    status.dco_enabled = fields[2].trim() == "1";
+                }
                 "ROUTING_TABLE" if fields.len() > 3 => {
                     status.routing_table.push(RoutingPath {
                         virtual_address: fields[1].to_string(),

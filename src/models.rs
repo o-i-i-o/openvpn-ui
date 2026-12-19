@@ -374,6 +374,7 @@ pub struct Status {
     pub time: String,
     pub client_list: Vec<OVClient>,
     pub routing_table: Vec<RoutingPath>,
+    pub dco_enabled: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]

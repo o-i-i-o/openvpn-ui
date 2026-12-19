@@ -140,11 +140,21 @@ pub async fn index(
     let (network, address) = settings_for_client(state);
     let client = mi::Client::new(network, address);
 
-    let status = match client.get_status().await {
-        Ok(status) => serde_json::to_value(status).unwrap_or(Value::Null),
+    let (status, dco_status) = match client.get_status().await {
+        Ok(status) => {
+            let dco_status = if status.dco_enabled {
+                "active"
+            } else {
+                "inactive"
+            };
+            (
+                serde_json::to_value(status).unwrap_or(Value::Null),
+                dco_status,
+            )
+        }
         Err(err) => {
             tracing::warn!(%err, "unable to get OpenVPN status");
-            Value::Null
+            (Value::Null, "unknown")
         }
     };
     let version = match client.get_version().await {
@@ -162,6 +172,8 @@ pub async fn index(
         }
     };
     let stats = client.get_load_stats().await.unwrap_or_default();
+    let settings = current_settings(state).await;
+    let dco_version = read_dco_version(&settings);
 
     render_page(
         state,
@@ -174,10 +186,26 @@ pub async fn index(
             "ovversion": version,
             "ovpid": pid,
             "ovstats": stats,
+            "dco_version": dco_version,
+            "dco_status": dco_status,
             "RouterPattern": "/",
         }),
     )
     .await
+}
+
+fn read_dco_version(settings: &Settings) -> String {
+    let log_path = PathBuf::from(&settings.ov_config_path).join("log/openvpn.log");
+    std::fs::read_to_string(log_path)
+        .ok()
+        .and_then(|content| {
+            content.lines().rev().find_map(|line| {
+                line.split_once("DCO version:")
+                    .map(|(_, version)| version.trim().to_string())
+            })
+        })
+        .filter(|version| !version.is_empty())
+        .unwrap_or_else(|| "N/A".to_string())
 }
 
 pub async fn login_get(

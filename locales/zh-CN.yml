@@ -270,6 +270,10 @@ OpenVPN container restart to re-apply Firewall rules and reload OpenVPN Server. 
 OpenVPN management interface address.: OpenVPN 管理接口地址。
 OpenVPN management interface protocol.: OpenVPN 管理接口协议。
 'OpenVPN version:': OpenVPN 版本：
+'OpenVPN DCO version:': OpenVPN DCO 版本：
+'DCO status:': DCO 状态：
+Active: 已激活
+Inactive: 未激活
 OpenVPN-UI Container: OpenVPN-UI 容器
 'Operating system:': 操作系统：
 'Out:': 出站：

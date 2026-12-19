@@ -287,6 +287,10 @@ OpenVPN container restart to re-apply Firewall rules and reload OpenVPN Server. 
 OpenVPN management interface address.: OpenVPN management interface address.
 OpenVPN management interface protocol.: OpenVPN management interface protocol.
 'OpenVPN version:': 'OpenVPN version:'
+'OpenVPN DCO version:': 'OpenVPN DCO version:'
+'DCO status:': 'DCO status:'
+Active: Active
+Inactive: Inactive
 OpenVPN-UI Container: OpenVPN-UI Container
 'Operating system:': 'Operating system:'
 'Out:': 'Out:'
