@@ -9,6 +9,7 @@ mod handlers;
 mod i18n;
 mod mi;
 mod models;
+mod pki;
 mod render;
 mod scripts;
 mod state;
@@ -173,16 +174,12 @@ async fn init_client_config(
 
 async fn init_easyrsa_config(
     pool: &sqlx::SqlitePool,
-    config_dir: &Path,
-    settings: &models::Settings,
+    _config_dir: &Path,
+    _settings: &models::Settings,
     _config: &AppConfig,
 ) -> Result<()> {
     if db::get_easyrsa_config(pool).await?.is_none() {
         db::insert_easyrsa_config(pool, &db::fallback_easyrsa_config()).await?;
-    }
-    if let Some(cfg) = db::get_easyrsa_config(pool).await? {
-        let dest = PathBuf::from(&settings.easy_rsa_path).join("pki/vars");
-        write_missing_template(&config_dir.join("easyrsa-vars.tpl"), &cfg, &dest).await?;
     }
     Ok(())
 }
@@ -242,6 +239,38 @@ fn build_router(state: Arc<AppState>) -> Router {
         .route(
             "/certificates",
             get(handlers::certificates_get).post(handlers::certificates_post),
+        )
+        .route(
+            "/certificates/ca/generate",
+            post(handlers::certificates_ca_generate),
+        )
+        .route(
+            "/certificates/ca/import",
+            post(handlers::certificates_ca_import),
+        )
+        .route(
+            "/certificates/ca/download",
+            get(handlers::certificates_ca_download),
+        )
+        .route(
+            "/certificates/server/generate",
+            post(handlers::certificates_server_generate),
+        )
+        .route(
+            "/certificates/admin/generate",
+            post(handlers::certificates_admin_generate),
+        )
+        .route(
+            "/certificates/admin/delete",
+            post(handlers::certificates_admin_delete),
+        )
+        .route(
+            "/certificates/admin/download",
+            get(handlers::certificates_admin_download),
+        )
+        .route(
+            "/certificates/import",
+            post(handlers::certificates_import),
         )
         .route(
             "/certificates/restart",

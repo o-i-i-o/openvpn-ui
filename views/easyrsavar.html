@@ -1,188 +1,94 @@
 {% extends "layout/base.html" %}
 
 {% block head %}
-<title>{{ t("EasyRSA Variables") }}</title>
+<title>{{ t("cert.pki_settings") }}</title>
 {% endblock %}
 
 {% block body %}
 <div class="card card-default">
   <div class="card-header with-border">
-    <h3 class="card-title">{{ t("Vars Configuration") }}</h3>
+    <h3 class="card-title">{{ t("cert.pki_settings") }}</h3>
     <div class="pull-right card-tools">
       <button type="button" class="btn btn-tool" data-card-widget="collapse">
         <i class="fa fa-minus"></i></button>
     </div>
   </div>
   <div class="card-body">
-    <a data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="false" class="collapsed">
-      <i class="fa fa-fw fa-info-circle" style="font-size: 15px;"></i> {{ t("Please note") }}
-    </a>
-    <div class="card-group" id="accordion">
-    </div>
-    <div id="collapseOne" class="panel-collapse collapse" aria-expanded="false" style="height: 0px;">
-      <span class="text-muted">{{ t("If you've already completed the automatic setup without modifying the EasyRSA vars and now wish to make changes, follow these steps:") }}</span><br>
-      <span class="text-muted"><b style="visibility: hidden;">{{ t("Note") }}</b>{{ t("1. Save the new EasyRSA vars on this page.") }}</span><br>
-      <span class="text-muted"><b style="visibility: hidden;">{{ t("Note") }}</b>{{ t("2. Navigate to \"Configuration > Maintenance\".") }}</span><br>
-      <span class="text-muted"><b style="visibility: hidden;">{{ t("Note") }}</b>{{ t("3. Click the \"DELETE ALL\" button, followed by the \"INITIALIZE ALL\" button.") }}</span>
-    </div>
-
-      <!-- /.card-header -->
-      <!-- form start -->
-      {% include "common/alert.html" %}
-      <form role="form" action="/easyrsa/config" method="post">
-
-        <span>{{ t("EasyRSA vars reference with description for every parameter can be found") }}<a href="https://github.com/OpenVPN/easy-rsa/blob/master/doc/EasyRSA-Advanced.md#environmental-variables-reference" target="_blank"> {{ t("here") }}</a>.</span><br><br>
-          <!-- Disabled Profile - yet another feature to implement.
-          <div class="form-group">
-            <label for="name">Profile</label>
-            <input type="text" class="form-control" name="Profile" id="Profile" value="{{ Settings.Profile }}" style="visibility: hidden;" disabled>
-          </div> -->
+    <p class="text-muted">{{ t("cert.pki_settings_hint") }}</p>
+    {% include "common/alert.html" %}
+    <form role="form" action="/easyrsa/config" method="post">
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_DN") }}</label>
-        <input type="text" class="form-control" id="EasyRSADN" name="EasyRSADN" placeholder="{{ t("org") }}"
-          value="{{ Settings.EasyRSADN }}">
-          <span id="helpBlock" class="text-muted">{{ t("\"org\" - full DN format: \"Country/Province/City/Org/Org.Unit/email/commonName\". \"cn_only\" - Use just a commonName value.") }}</span>
+        <label for="EasyRSAReqCountry">{{ t("cert.country_label") }}</label>
+        <input type="text" class="form-control" id="EasyRSAReqCountry" name="EasyRSAReqCountry" placeholder="UA"
+          pattern="^[A-Za-z]{2}$" value="{{ Settings.EasyRSAReqCountry }}">
+        <span class="text-muted">{{ t("The two-letter DN Organisational field for country code (e.g. UA).") }}</span>
       </div>
 
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_REQ_COUNTRY") }}</label>
-        <input type="text" class="form-control" id="EasyRSAReqCountry" name="EasyRSAReqCountry" placeholder="{{ t("UA") }}"
-          value="{{ Settings.EasyRSAReqCountry }}">
-          <span id="helpBlock" class="text-muted">{{ t("The two-letter DN Organisational field for country code (e.g. UA).") }}</span>
-      </div>
-
-      <div class="form-group">
-        <label for="name">{{ t("EASYRSA_REQ_PROVINCE") }}</label>
-        <input type="text" class="form-control" id="EasyRSAReqProvince" name="EasyRSAReqProvince" placeholder="{{ t("KY") }}"
+        <label for="EasyRSAReqProvince">{{ t("cert.province_label") }}</label>
+        <input type="text" class="form-control" id="EasyRSAReqProvince" name="EasyRSAReqProvince" placeholder="KY"
           value="{{ Settings.EasyRSAReqProvince }}">
-        <span id="helpBlock" class="text-muted">{{ t("The two-letter DN Organisational field for province code (e.g. KY for \"Kyiv region\").") }}</span>
+        <span class="text-muted">{{ t("The two-letter DN Organisational field for province code (e.g. KY for \"Kyiv region\").") }}</span>
       </div>
 
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_REQ_CITY") }}</label>
-        <input type="text" class="form-control" id="EasyRSAReqCity" name="EasyRSAReqCity" placeholder="{{ t("Kyiv") }}"
+        <label for="EasyRSAReqCity">{{ t("cert.city_label") }}</label>
+        <input type="text" class="form-control" id="EasyRSAReqCity" name="EasyRSAReqCity" placeholder="Kyiv"
           value="{{ Settings.EasyRSAReqCity }}">
-        <span id="helpBlock" class="text-muted">{{ t("The city of DN Organisation.") }}</span>
-
+        <span class="text-muted">{{ t("The city of DN Organisation.") }}</span>
       </div>
 
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_REQ_ORG") }}</label>
-        <input type="text" class="form-control" id="EasyRSAReqOrg" name="EasyRSAReqOrg" placeholder="{{ t("SweetHome") }}"
+        <label for="EasyRSAReqOrg">{{ t("cert.org_label") }}</label>
+        <input type="text" class="form-control" id="EasyRSAReqOrg" name="EasyRSAReqOrg" placeholder="SweetHome"
           value="{{ Settings.EasyRSAReqOrg }}">
-        <span id="helpBlock" class="text-muted">{{ t("The name of DN Organisation.") }}</span>
+        <span class="text-muted">{{ t("The name of DN Organisation.") }}</span>
       </div>
 
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_REQ_EMAIL") }}</label>
-        <input type="text" class="form-control" id="EasyRSAReqEmail" name="EasyRSAReqEmail" placeholder="{{ t("sweet@home.ua") }}"
+        <label for="EasyRSAReqEmail">{{ t("cert.email_label") }}</label>
+        <input type="text" class="form-control" id="EasyRSAReqEmail" name="EasyRSAReqEmail" placeholder="sweet@home.ua"
           value="{{ Settings.EasyRSAReqEmail }}">
-        <span id="helpBlock" class="text-muted">{{ t("The e-mail address of DN Organisation.") }}</span>
+        <span class="text-muted">{{ t("The e-mail address of DN Organisation.") }}</span>
       </div>
 
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_REQ_OU") }}</label>
-        <input type="text" class="form-control" id="EasyRSAReqOu" name="EasyRSAReqOu" placeholder="{{ t("GarageVPN") }}"
+        <label for="EasyRSAReqOu">{{ t("cert.ou_label") }}</label>
+        <input type="text" class="form-control" id="EasyRSAReqOu" name="EasyRSAReqOu" placeholder="GarageVPN"
           value="{{ Settings.EasyRSAReqOu }}">
-        <span id="helpBlock" class="text-muted">{{ t("The Organisational Unit of DN Organisation.") }}</span>
+        <span class="text-muted">{{ t("The Organisational Unit of DN Organisation.") }}</span>
       </div>
 
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_REQ_CN") }}</label>
-        <input type="text" class="form-control" id="EasyRSAReqCn" name="EasyRSAReqCn" placeholder="{{ t("OVPNserver") }}"
-          value="{{ Settings.EasyRSAReqCn }}">
-        <span id="helpBlock" class="text-muted">{{ t("The Common Name of DN Organisation.") }}</span>
-      </div>
-
-      <div class="form-group">
-        <label for="name">{{ t("EASYRSA_KEY_SIZE") }}</label>
-        <input type="text" class="form-control" id="EasyRSAKeySize" name="EasyRSAKeySize" placeholder="2048"
-          value="{{ Settings.EasyRSAKeySize }}">
-        <span id="helpBlock" class="text-muted">{{ t("Size in bits for your keypairs. The recommended value is 2048, leave it as-is. However can be set up to 4096.") }}</span>
-      </div>
-
-      <div class="form-group">
-        <label for="name">{{ t("EASYRSA_CA_EXPIRE") }}</label>
-        <input type="text" class="form-control" id="EasyRSACaExpire" name="EasyRSACaExpire" placeholder="3650"
+        <label for="EasyRSACaExpire">{{ t("cert.ca_expire_days") }}</label>
+        <input type="number" min="1" max="36500" class="form-control" id="EasyRSACaExpire" name="EasyRSACaExpire"
           value="{{ Settings.EasyRSACaExpire }}">
-        <span id="helpBlock" class="text-muted">{{ t("Number of days until the root CA key expires. The recommended value is 3650.") }}</span>
+        <span class="text-muted">{{ t("Number of days until the root CA key expires. The recommended value is 3650.") }}</span>
       </div>
 
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_CERT_EXPIRE") }}</label>
-        <input type="text" class="form-control" id="EasyRSACertExpire" name="EasyRSACertExpire" placeholder="825"
+        <label for="EasyRSACertExpire">{{ t("cert.expire_days") }}</label>
+        <input type="number" min="1" max="36500" class="form-control" id="EasyRSACertExpire" name="EasyRSACertExpire"
           value="{{ Settings.EasyRSACertExpire }}">
-        <span id="helpBlock" class="text-muted">{{ t("Number of days until Client certificate expire. The recommended value is 825.") }}</span>
+        <span class="text-muted">{{ t("Number of days until Client certificate expire. The recommended value is 825.") }}</span>
       </div>
 
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_CRL_DAYS") }}</label>
-        <input type="text" class="form-control" id="EasyRSACrlDays" name="EasyRSACrlDays" placeholder="180"
+        <label for="EasyRSACrlDays">{{ t("cert.crl_days") }}</label>
+        <input type="number" min="1" max="3650" class="form-control" id="EasyRSACrlDays" name="EasyRSACrlDays"
           value="{{ Settings.EasyRSACrlDays }}">
-        <span id="helpBlock" class="text-muted">{{ t("Number of days until the CRL expires. The recommended value is 180. To apply new value - press \"Generate CRL\" under the \"Maintenance\".") }}</span>
+        <span class="text-muted">{{ t("Number of days until the CRL expires. The recommended value is 180. To apply new value - press \"Generate CRL\" under the \"Maintenance\".") }}</span>
       </div>
 
       <div class="form-group">
-        <label for="name">{{ t("EASYRSA_CERT_RENEW") }}</label>
-        <input type="text" class="form-control" id="EasyRSACertRenew" name="EasyRSACertRenew" placeholder="30"
+        <label for="EasyRSACertRenew">{{ t("cert.renew_days") }}</label>
+        <input type="number" min="1" max="365" class="form-control" id="EasyRSACertRenew" name="EasyRSACertRenew"
           value="{{ Settings.EasyRSACertRenew }}">
-        <span id="helpBlock" class="text-muted">{{ t("This should be implemented on OpenVPN Server side. Number of days before expiration to automatically renew certificates.") }}</span>
+        <span class="text-muted">{{ t("Number of days before expiration to highlight certificates that should be renewed.") }}</span>
       </div>
 
-
-
-      <button type="submit" style="width: 145px;" class="btn btn-primary">{{ t("Save Vars") }}</button> &nbsp; &nbsp;
-      <button type="button" style="width: 145px;" class="btn btn-primary" data-toggle="modal" data-target="#easyrsa-view-modal">{{ t("View Vars") }}</button>
-    </div>
-        <!-- /.card-body -->
-  </form>
-
-</div>
-
-<div class="modal fade" id="easyrsa-view-modal">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h4 class="modal-title">{{ t("Config viewer") }}</h4>
-        <button type="button" class="close" data-dismiss="modal" aria-label="{{ t("Close") }}">
-          <span aria-hidden="true">&times;</span></button>
-      </div>
-      <div class="modal-body">
-           <!-- /.card-header -->
-            <!-- form start -->
-           {% include "common/alert.html" %}
-            <form role="form" method="post">
-              <div class="card-body">
-
-                <div class="form-group">
-                  <label for="name">{{ t(".easy-rsa/pki/vars") }}</label>
-                  <textarea type="text" class="form-control my-textarea" name="ServerConfig"
-                   id="ServerConfig"  spellcheck="false" rows="15">{{ EasyRSAConf }}</textarea>
-                  <span id="helpBlock" class="text-muted">{{ t("This is EasyRSA VARS file.") }}
-                  </span>
-                </div>
-
-
-
-                <button type="button" class="btn btn-default pull-left" style="width: 145px;" data-dismiss="modal">{{ t("Close") }}</button>
-              </div>
-                 <!-- /.card-body -->
-            </form>
-            <span class="text-muted"> {% set fvalid = field_error_message(validation, "Name") %}{% include "common/fvalid.html" %}</span>
-      </div>
-    </div>
+      <button type="submit" style="width: 145px;" class="btn btn-primary">{{ t("Save") }}</button>
+    </form>
   </div>
 </div>
-
-<!-- /.card -->
-<script>
-  window.addEventListener('load', function () {
-  // Check if "themeEditor" is set in localStorage
-  if (localStorage.getItem("theme") === "dark") {
-    createEditor("EasyRSAConfig", "600px", "clouds_midnight", "ovpn", true);
-  } else {
-    createEditor("EasyRSAConfig", "600px", "clouds", "ovpn", true);
-  }
-  });
-</script>
 {% endblock %}

@@ -103,49 +103,44 @@
     <!-- /.card-header -->
     <div class="card-body">
       <span><b style="color: #dd4b39;">{{ t("DANGER ZONE!") }}</b> {{ t("You can't rollback any actions of this section!") }}</span><br>
-      <span class="text-muted">{{ t("Be cautious, expertise level is essential!") }} <a href="https://github.com/OpenVPN/easy-rsa/blob/master/README.quickstart.md" target="_blank">{{ t("EasyRSA Quick Guide") }}</a>, <a href="https://github.com/OpenVPN/easy-rsa/tree/master/doc" target="_blank">{{ t("EasyRSA detailed Guide") }}</a>.</span>
+      <span class="text-muted">{{ t("cert.maintenance_hint") }}</span>
     <!-- form start -->
     <form role="form" action="/dangerzone" method="post">
       <div class="card-body">
         <div class="form-group">
-          <a href="/pki/init/copy_vars" class="btn btn-primary" style="width: 125px;" title="{{ t("Copy EasyRSA VARs") }}" onclick="return confirm('{{ t("common.confirm_copy_vars") }}');">{{ t("EasyRSA VARs") }}</a>
-          &nbsp; <span>{{ t("Copy EasyRSA vars from \"./openvpn/config/easy-rsa.vars to ./easy-rsa/pki/vars\".") }}</span>
-        </div>
-
-        <div class="form-group">
-          <a href="/pki/init/gen_crl" class="btn btn-primary" style="width: 125px;" title="{{ t("Generate TA key for openvpn") }}" onclick="return confirm('{{ t("common.confirm_gen_crl") }}');">{{ t("Generate CRL") }}</a>
-          &nbsp; <span>{{ t("Generate a new Certificate Revocation List (CRL) by running \"easyrsa gen-crl\".") }}</span>
+          <a href="/pki/init/gen_crl" class="btn btn-primary" style="width: 125px;" title="{{ t("Generate CRL") }}" onclick="return confirm('{{ t("common.confirm_gen_crl") }}');">{{ t("Generate CRL") }}</a>
+          &nbsp; <span>{{ t("cert.gen_crl_hint") }}</span>
         </div>
 
         <div class="form-group">
           <a href="/pki/init/init-pki" class="btn btn-warning btn-primary" style="width: 125px;" title="{{ t("Initialize PKI") }}" onclick="return confirm('{{ t("common.confirm_init_pki") }}');">{{ t("Initialize PKI") }}</a>
-          &nbsp; <span class="text-muted">{{ t("Initialize PKI by running \"easyrsa init-pki\".") }}</span>
+          &nbsp; <span class="text-muted">{{ t("cert.init_pki_hint") }}</span>
         </div>
 
         <div class="form-group">
           <a href="/pki/init/build_ca" class="btn btn-warning btn-primary" style="width: 125px;" title="{{ t("Build CA") }}" onclick="return confirm('{{ t("common.confirm_build_ca") }}');">{{ t("Build CA") }}</a>
-          &nbsp; <span class="text-muted">{{ t("Build CA by running \"easyrsa build-ca nopass\".") }}</span>
+          &nbsp; <span class="text-muted">{{ t("cert.build_ca_hint") }}</span>
         </div>
 
         <div class="form-group">
           <a href="/pki/init/gen_req" class="btn btn-warning btn-primary" style="width: 125px;" title="{{ t("Build Server") }}" onclick="return confirm('{{ t("common.confirm_build_server") }}');">{{ t("Build Server") }}</a>
-          &nbsp; <span class="text-muted">{{ t("Generate a new Server Certificate, Key, and Encryption Files by running \"easyrsa gen-req&sign-req server nopas\".") }}</span>
+          &nbsp; <span class="text-muted">{{ t("cert.build_server_hint") }}</span>
         </div>
 
         <div class="form-group">
           <a href="/pki/init/gen_dh" class="btn btn-warning btn-primary" style="width: 125px;" title="{{ t("Generate Diffie-Hellman key") }}" onclick="return confirm('{{ t("common.confirm_gen_dh") }}');">{{ t("Generate DH") }}</a>
-          &nbsp; <span class="text-muted">{{ t("Generate a new Diffie-Hellman key by running \"easyrsa gen-dh\". This may take") }} <b>{{ t("up to 10 min") }}</b>{{ t(". Nothing is freezed, be patient.") }}</span>
+          &nbsp; <span class="text-muted">{{ t("cert.gen_dh_hint") }} <b>{{ t("up to 10 min") }}</b>{{ t(". Nothing is freezed, be patient.") }}</span>
         </div>
 
         <div class="form-group">
           <a href="/pki/init/gen_ta" class="btn btn-warning btn-primary" style="width: 125px;" title="{{ t("Generate TA key for openvpn") }}" onclick="return confirm('{{ t("common.confirm_gen_ta") }}');">{{ t("Generate TA") }}</a>
-          &nbsp; <span class="text-muted">{{ t("Generate a new openvpn TA key by running \"openvpn --genkey --secret ta.key\".") }}</span>
+          &nbsp; <span class="text-muted">{{ t("cert.gen_ta_hint") }}</span>
         </div>
 
         <div class="card-body">
           <div class="form-group">
             <a href="/pki/init/init_all" class="btn btn-danger btn-primary" style="width: 125px;" title="{{ t("Initialize PKI") }}" onclick="return confirm('{{ t("common.confirm_init_all") }}');">{{ t("INITIALIZE ALL") }}</a>
-            &nbsp; <span class="text-muted">{{ t("This button will execute all the steps above one by one - copy EasyRSA vars and create PKI, CA, Server, DH, TA and CRL.") }}</span>
+            &nbsp; <span class="text-muted">{{ t("cert.init_all_hint") }}</span>
           </div>
         </div>
 

@@ -284,6 +284,10 @@ pub struct Cert {
     pub serial: String,
     pub file_name: String,
     pub details: Details,
+    pub purpose: String,
+    pub days_remaining: Option<i64>,
+    pub is_expired: bool,
+    pub has_qr: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]

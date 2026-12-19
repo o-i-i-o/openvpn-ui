@@ -17,8 +17,8 @@ Quick to deploy and easy to use, makes work with small OpenVPN environments a br
 * Easy to **generate**, **download**, **renew**, **revoke**, **delete** and **view** client certificates
 * Client can have secret **passphrase** and **static IP** assigned during client certificate generation
 * Two factor authentication (**[2FA/MFA](https://github.com/d3vilh/openvpn-ui#two-factor-authentication-2fa)**) support
-* **Change predefined EasyRSA vars** including certificates and CRL expiration time
-* **Maintain EasyRSA PKI infrastructure** (init, build-ca, gen-dh, build-crl, gen-ta, revoke)
+* **Built-in X.509 PKI manager** (CA, server/client/UI certificates, CRL, revoke, renew) — no EasyRSA installation required
+* **Change PKI defaults** including certificate and CRL expiration time
 * Change OpenVPN Server configuration via web interface
 * Easy to preview OpenVPN Server logs
 * Restart OpenVPN Server and OpenVPN UI from web interface
@@ -27,9 +27,9 @@ Quick to deploy and easy to use, makes work with small OpenVPN environments a br
 * **Localized web interface** with English and Simplified Chinese (`zh-CN`) support and a language switcher
 * Updated infrustracture:
   * Alpine Linux as fastest and secure base image
-  * Rust 1.85+ backend built with axum, Tokio and SQLite
-  * Easy-rsa 3.X
-  * Openssl 3.X
+  * Rust 1.88+ backend built with axum, Tokio and SQLite
+  * Built-in Rust PKI (rcgen) — EasyRSA is no longer required
+  * Openssl 3.X (used for DH parameter generation and private-key encryption)
   * OpenVPN 2.5.8 Server is fully compatible
     * Compatible OpenVPN Server images can be found on Docker Hub - [d3vilh/openvpn-server:latest](https://hub.docker.com/r/d3vilh/openvpn-server)
     * As well as Openvpn-UI itself - [d3vilh/openvpn-ui:latest](https://hub.docker.com/r/d3vilh/openvpn-ui)
@@ -79,7 +79,6 @@ It includes all the files in its main directory, as well.
        volumes:
            - ./:/etc/openvpn
            - ./db:/opt/openvpn-ui/db
-           - ./pki:/usr/share/easy-rsa/pki
            - /var/run/docker.sock:/var/run/docker.sock:ro
        restart: always
 ```
@@ -126,7 +125,6 @@ services:
        volumes:
            - ./:/etc/openvpn
            - ./db:/opt/openvpn-ui/db
-           - ./pki:/usr/share/easy-rsa/pki
            - /var/run/docker.sock:/var/run/docker.sock:ro
        restart: always
 ```
@@ -194,7 +192,6 @@ Run the OpenVPN-UI image
 docker run \
 -v /home/pi/openvpn:/etc/openvpn \
 -v /home/pi/openvpn/db:/opt/openvpn-ui/db \
--v /home/pi/openvpn/pki:/usr/share/easy-rsa/pki \
 -v /home/pi/openvpn/log:/var/log/openvpn \
 -v /var/run/docker.sock:/var/run/docker.sock \
 -e OPENVPN_ADMIN_USERNAME='admin' \
@@ -265,9 +262,9 @@ cd openvpn-ui/build
 
 After the build and installation is complete:
 1. Copy the `target/release/openvpn-ui` binary, together with `views/`, `static/`, `locales/`, `conf/` and the helper scripts from `build/assets/` to your deployment directory.
-2. Place the helper scripts in `/opt/scripts` (or point `OPENVPN_UI_SCRIPTS_DIR` to their directory) and make sure `bash`, `easy-rsa`, `openssl`, `curl`, `jq`, `oathtool` and `qrencode` are available.
+2. Place the helper scripts in `/opt/scripts` (or point `OPENVPN_UI_SCRIPTS_DIR` to their directory) and make sure `bash`, `openssl`, `curl`, `jq`, `oathtool` and `qrencode` are available.
 3. Create a `db` directory in the same directory where you run OpenVPN-UI (`DbPath` defaults to `./db/data.db`).
-4. Update `OpenVpnPath` and `EasyRsaPath` with the real location of your OpenVPN server config (`/etc/openvpn`) and EasyRSA (`/usr/share/easy-rsa`) in `conf/app.conf`.
+4. Update `OpenVpnPath` with the real location of your OpenVPN server config (`/etc/openvpn`) in `conf/app.conf`.
 5. On the first run set `OPENVPN_ADMIN_USERNAME` and `OPENVPN_ADMIN_PASSWORD` environment variables to create an admin user with a secret password:
 ```bash
 export OPENVPN_ADMIN_USERNAME=admin

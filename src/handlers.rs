@@ -17,6 +17,7 @@ use crate::db;
 use crate::i18n;
 use crate::mi;
 use crate::models::{EasyRSAConfig, OVClientConfig, OVConfig, Settings, User};
+use crate::pki::LeafPurpose;
 use crate::render::{
     self, api_error, api_success, api_unauthorized, attach_session, field, field_string,
     parse_form, redirect, render_page, validation_map, RequestCtx,
@@ -1277,12 +1278,7 @@ fn apply_easyrsa_form(cfg: &mut EasyRSAConfig, form: &std::collections::HashMap<
     set_i64!(easy_rsa_crl_days, "EasyRSACrlDays");
 }
 
-async fn render_easyrsa(
-    state: &AppState,
-    ctx: &RequestCtx,
-    cfg: &EasyRSAConfig,
-    vars_content: String,
-) -> Response {
+async fn render_easyrsa(state: &AppState, ctx: &RequestCtx, cfg: &EasyRSAConfig) -> Response {
     render_page(
         state,
         ctx,
@@ -1290,7 +1286,6 @@ async fn render_easyrsa(
         "page.easyrsa_vars",
         json!({
             "Settings": cfg,
-            "EasyRSAConf": vars_content,
             "RouterPattern": "/easyrsa/config",
         }),
     )
@@ -1307,15 +1302,12 @@ pub async fn easyrsa_get(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    let settings = current_settings(state).await;
-    let vars = std::fs::read_to_string(PathBuf::from(&settings.easy_rsa_path).join("pki/vars"))
-        .unwrap_or_default();
     let cfg = db::get_easyrsa_config(&state.db)
         .await
         .ok()
         .flatten()
         .unwrap_or_else(db::fallback_easyrsa_config);
-    render_easyrsa(state, &ctx, &cfg, vars).await
+    render_easyrsa(state, &ctx, &cfg).await
 }
 
 pub async fn easyrsa_post(
@@ -1330,46 +1322,22 @@ pub async fn easyrsa_post(
         return redirect(&ctx.token, "/login");
     }
     let form = parse_form(&body);
-    let settings = current_settings(state).await;
     let mut cfg = db::get_easyrsa_config(&state.db)
         .await
         .ok()
         .flatten()
         .unwrap_or_else(db::fallback_easyrsa_config);
     apply_easyrsa_form(&mut cfg, &form);
-
-    let tpl_path = state.config.config_dir.join("easyrsa-vars.tpl");
-    let vars_path = PathBuf::from(&settings.easy_rsa_path).join("pki/vars");
-    let alt_vars_path = PathBuf::from(&settings.ov_config_path).join("config/easy-rsa.vars");
-    let mut failed = None;
-    if let Err(err) = crate::conftpl::save_config_template(&tpl_path, &cfg, &vars_path) {
-        failed = Some(err.to_string());
-    } else if let Err(err) = crate::conftpl::save_config_template(&tpl_path, &cfg, &alt_vars_path) {
-        failed = Some(err.to_string());
-    }
-    if let Some(err) = failed {
-        state.sessions.push_flash_message(&ctx.token, "error", err);
-    } else if let Err(err) = save_easyrsa_config(state, &cfg).await {
+    if let Err(err) = save_easyrsa_config(state, &cfg).await {
         state
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string());
     } else {
-        match signal_openvpn(state).await {
-            Ok(()) => {
-                state
-                    .sessions
-                    .push_flash(&ctx.token, "success", "flash.config_updated", vec![])
-            }
-            Err(err) => state.sessions.push_flash(
-                &ctx.token,
-                "warning",
-                "flash.config_updated_not_reloaded",
-                vec![err.to_string()],
-            ),
-        }
+        state
+            .sessions
+            .push_flash(&ctx.token, "success", "flash.settings_updated", vec![]);
     }
-    let vars = std::fs::read_to_string(&vars_path).unwrap_or_default();
-    render_easyrsa(state, &ctx, &cfg, vars).await
+    render_easyrsa(state, &ctx, &cfg).await
 }
 
 // ---------------------------------------------------------------------------
@@ -1415,13 +1383,12 @@ pub async fn logs_get(
 // ---------------------------------------------------------------------------
 
 async fn render_certificates(state: &AppState, ctx: &RequestCtx, validation: Value) -> Response {
-    let settings = current_settings(state).await;
-    let index_path = PathBuf::from(&settings.ov_config_path).join("pki/index.txt");
-    let certs = match certs::read_certs(&index_path) {
-        Ok(certs) => certs,
+    let _settings = current_settings(state).await;
+    let inventory = match certs::inventory(state).await {
+        Ok(inventory) => inventory,
         Err(err) => {
-            tracing::warn!(%err, path = %index_path.display(), "unable to read certificate index");
-            Vec::new()
+            tracing::warn!(%err, "unable to build certificate inventory");
+            certs::Inventory::default()
         }
     };
     let easyrsa = db::get_easyrsa_config(&state.db)
@@ -1440,7 +1407,8 @@ async fn render_certificates(state: &AppState, ctx: &RequestCtx, validation: Val
         "certificates.html",
         "page.certificates",
         json!({
-            "certificates": certs,
+            "certificates": inventory.certificates,
+            "ca": inventory.ca,
             "EasyRSA": easyrsa,
             "SettingsC": client_cfg,
             "validation": validation,
@@ -1621,7 +1589,7 @@ pub async fn certificates_revoke(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    match certs::revoke_certificate(&key, &serial, &tfaname).await {
+    match certs::revoke_certificate(state, &key, &serial, &tfaname).await {
         Ok(()) => state.sessions.push_flash(
             &ctx.token,
             "success",
@@ -1646,7 +1614,7 @@ pub async fn certificates_burn(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    match certs::burn_certificate(&key, &serial, &tfaname).await {
+    match certs::burn_certificate(state, &key, &serial, &tfaname).await {
         Ok(()) => state.sessions.push_flash(
             &ctx.token,
             "success",
@@ -1671,13 +1639,210 @@ pub async fn certificates_renew(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    match certs::renew_certificate(&key, &localip, &serial, &tfaname).await {
+    match certs::renew_certificate(state, &key, &localip, &serial, &tfaname).await {
         Ok(()) => state.sessions.push_flash(
             &ctx.token,
             "success",
             "flash.cert_renewed",
             vec![key, localip, serial],
         ),
+        Err(err) => state
+            .sessions
+            .push_flash_message(&ctx.token, "error", err.to_string()),
+    }
+    render_certificates(state, &ctx, Value::Null).await
+}
+
+fn pem_download(token: &str, filename: &str, data: Vec<u8>) -> Response {
+    let mut response = (StatusCode::OK, data).into_response();
+    response.headers_mut().insert(
+        CONTENT_TYPE,
+        HeaderValue::from_static("application/x-pem-file"),
+    );
+    if let Ok(value) = HeaderValue::from_str(&format!("attachment; filename=\"{filename}\"")) {
+        response.headers_mut().insert(CONTENT_DISPOSITION, value);
+    }
+    attach_session(response, token)
+}
+
+pub async fn certificates_ca_generate(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    body: Bytes,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    let form = parse_form(&body);
+    let common_name = field_string(&form, "CommonName");
+    let validity_days = field(&form, "ValidityDays").trim().parse::<i64>().unwrap_or(0);
+    match certs::generate_ca(state, &common_name, validity_days).await {
+        Ok(()) => state
+            .sessions
+            .push_flash(&ctx.token, "success", "flash.ca_generated", vec![]),
+        Err(err) => state
+            .sessions
+            .push_flash_message(&ctx.token, "error", err.to_string()),
+    }
+    render_certificates(state, &ctx, Value::Null).await
+}
+
+pub async fn certificates_ca_import(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    body: Bytes,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    let form = parse_form(&body);
+    let cert_pem = field_string(&form, "CertPem");
+    let key_pem = field_string(&form, "KeyPem");
+    match certs::import_ca(state, cert_pem.as_bytes(), &key_pem).await {
+        Ok(()) => state
+            .sessions
+            .push_flash(&ctx.token, "success", "flash.ca_imported", vec![]),
+        Err(err) => state
+            .sessions
+            .push_flash_message(&ctx.token, "error", err.to_string()),
+    }
+    render_certificates(state, &ctx, Value::Null).await
+}
+
+pub async fn certificates_ca_download(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    match certs::ca_cert_pem(state).await {
+        Ok(data) => pem_download(&ctx.token, "ca.crt", data),
+        Err(err) => plain_text(&ctx.token, StatusCode::NOT_FOUND, &err.to_string()),
+    }
+}
+
+pub async fn certificates_server_generate(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    match certs::generate_server(state).await {
+        Ok(()) => state
+            .sessions
+            .push_flash(&ctx.token, "success", "flash.server_generated", vec![]),
+        Err(err) => state
+            .sessions
+            .push_flash_message(&ctx.token, "error", err.to_string()),
+    }
+    render_certificates(state, &ctx, Value::Null).await
+}
+
+pub async fn certificates_admin_generate(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    body: Bytes,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    let form = parse_form(&body);
+    let common_name = field_string(&form, "CommonName");
+    let sans = field_string(&form, "SubjectAltNames");
+    let validity_days = field(&form, "ValidityDays").trim().parse::<i64>().unwrap_or(0);
+    match certs::generate_admin(state, &common_name, &sans, validity_days).await {
+        Ok(()) => state
+            .sessions
+            .push_flash(&ctx.token, "success", "flash.admin_generated", vec![]),
+        Err(err) => state
+            .sessions
+            .push_flash_message(&ctx.token, "error", err.to_string()),
+    }
+    render_certificates(state, &ctx, Value::Null).await
+}
+
+pub async fn certificates_admin_delete(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    match certs::delete_admin(state).await {
+        Ok(()) => state
+            .sessions
+            .push_flash(&ctx.token, "success", "flash.admin_deleted", vec![]),
+        Err(err) => state
+            .sessions
+            .push_flash_message(&ctx.token, "error", err.to_string()),
+    }
+    render_certificates(state, &ctx, Value::Null).await
+}
+
+pub async fn certificates_admin_download(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    match certs::admin_cert_pem(state).await {
+        Ok(data) => pem_download(&ctx.token, "admin.crt", data),
+        Err(err) => plain_text(&ctx.token, StatusCode::NOT_FOUND, &err.to_string()),
+    }
+}
+
+pub async fn certificates_import(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    jar: CookieJar,
+    body: Bytes,
+) -> Response {
+    let state = state.as_ref();
+    let ctx = load_ctx(state, &headers, &jar).await;
+    if ctx.user.is_none() {
+        return redirect(&ctx.token, "/login");
+    }
+    let form = parse_form(&body);
+    let purpose = field(&form, "Purpose").trim();
+    let Some(purpose) = LeafPurpose::parse(purpose) else {
+        state.sessions.push_flash_message(
+            &ctx.token,
+            "error",
+            "invalid certificate purpose".to_string(),
+        );
+        return render_certificates(state, &ctx, Value::Null).await;
+    };
+    let name = field_string(&form, "Name");
+    let cert_pem = field_string(&form, "CertPem");
+    let key_pem = field_string(&form, "KeyPem");
+    match certs::import_certificate(state, purpose, &name, cert_pem.as_bytes(), &key_pem).await {
+        Ok(()) => state
+            .sessions
+            .push_flash(&ctx.token, "success", "flash.cert_imported", vec![]),
         Err(err) => state
             .sessions
             .push_flash_message(&ctx.token, "error", err.to_string()),
@@ -1724,7 +1889,7 @@ pub async fn pki_delete(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    match certs::delete_pki(&name).await {
+    match certs::delete_pki(state, &name).await {
         Ok(()) => state
             .sessions
             .push_flash(&ctx.token, "success", "flash.pki_deleted", vec![name]),
@@ -1746,7 +1911,7 @@ pub async fn pki_init(
     if ctx.user.is_none() {
         return redirect(&ctx.token, "/login");
     }
-    match certs::init_pki(&name).await {
+    match certs::pki_init(state, &name).await {
         Ok(()) => {
             state
                 .sessions

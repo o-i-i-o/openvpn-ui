@@ -533,3 +533,123 @@ certs.email_tfa: 双重身份认证 (2FA) 名称（如适用）
 certs.email_registered: 该证书注册邮箱为 %{email}，有效期至 %{expiration}。
 certs.email_closing: 请妥善保管。
 certs.email_signature: '%{org} 工程团队 敬上'
+cert.ca_title: 证书颁发机构 (CA)
+cert.ca_generate: 生成 CA
+cert.ca_import: 导入 CA
+cert.ca_download: 下载 CA
+cert.ca_subject: 主题
+cert.ca_issuer: 颁发者
+cert.ca_validity: 有效期
+cert.ca_remaining: 剩余天数
+cert.ca_key: 私钥
+cert.ca_key_present: 已存在
+cert.ca_key_missing: 缺失
+cert.ca_not_ready: 'CA 尚未初始化。请先生成或导入 CA，或在“维护”页面执行“全部初始化”。'
+cert.ca_generate_title: 生成根 CA
+cert.ca_import_title: 导入根 CA
+cert.ca_generate_confirm: '生成新 CA 会替换当前信任锚，现有服务端和客户端证书将失效。是否继续？'
+cert.ca_import_confirm: '导入 CA 会替换当前信任锚，现有服务端和客户端证书可能失效。是否继续？'
+cert.ca_generate_hint: 'CA 私钥由程序本地使用 ECDSA P-256 生成，并以 0600 权限保存。若已存在 CA 需先删除 PKI。'
+cert.ca_import_hint: '证书必须是 CA（basicConstraints CA:TRUE），且未加密的私钥必须与之匹配。'
+cert.ca_file: CA 证书文件 (PEM)
+cert.ca_key_file: CA 私钥文件 (PEM)
+cert.inventory_title: 证书清单
+cert.create_client: 创建客户端证书
+cert.import_cert: 导入证书
+cert.import_cert_title: 导入证书
+cert.generate_admin: 生成管理界面证书
+cert.generate_admin_title: 生成管理界面证书
+cert.refresh: 刷新
+cert.search_placeholder: 搜索名称、CN、邮箱、IP 或序列号...
+cert.filter_all: 全部状态
+cert.filter_valid: 有效
+cert.filter_expiring: 即将过期
+cert.filter_revoked: 已吊销
+cert.filter_expired: 已过期
+cert.col_name: 名称
+cert.col_type: 类型
+cert.col_status: 状态
+cert.col_ip: 静态 IP
+cert.col_expiration: 过期时间
+cert.col_remaining: 剩余天数
+cert.col_revocation: 吊销时间
+cert.col_details: 详情
+cert.col_actions: 操作
+cert.type_server: 服务端
+cert.type_admin: 管理界面
+cert.type_client: 客户端
+cert.status_valid: 有效
+cert.status_expiring: 即将过期
+cert.status_revoked: 已吊销
+cert.status_expired: 已过期
+cert.download_ovpn: 下载 .ovpn
+cert.renew: 续期
+cert.revoke: 吊销
+cert.delete: 删除
+cert.regenerate_server: 重新生成
+cert.download_cert: 下载
+cert.no_certificates: 暂无证书。
+cert.no_results: 没有符合当前筛选条件的证书。
+cert.renew_confirm: 确定续期该证书？当前证书将被吊销。
+cert.revoke_confirm: 确定吊销该证书？
+cert.delete_confirm: 确定删除该已吊销证书？
+cert.server_generate_confirm: 确定重新生成服务端证书？
+cert.admin_delete_confirm: 确定删除管理界面证书？
+cert.client_2fa_name: 2FA 名称
+cert.status_label: 状态
+cert.expiration_time: 过期时间
+cert.expires_soon: 该证书即将过期！
+cert.revoke_time: 吊销时间
+cert.not_revoked: 未吊销
+cert.ip_field: IP 地址
+cert.serial: 序列号
+cert.email: 注册邮箱
+cert.country_field: 注册国家
+cert.state_field: 注册省/地区
+cert.city_field: 注册城市
+cert.org_field: 注册组织
+cert.ou_field: 注册部门
+cert.2fa_qr: 双因素认证 (2FA) 二维码
+cert.server_control_hint: '吊销证书后请重启 OpenVPN 服务端，以断开活动会话并使吊销生效。'
+cert.passphrase: 私钥口令（可选）
+cert.static_ip: 客户端静态 IP（可选）
+cert.email_label: 客户端邮箱
+cert.expire_days: 有效天数
+cert.country_label: 客户端国家代码
+cert.province_label: 客户端省/地区
+cert.city_label: 客户端城市
+cert.org_label: 客户端组织
+cert.ou_label: 客户端部门
+cert.common_name: 通用名称 (CN)
+cert.client_name: 名称
+cert.validity_days: 有效期（天）
+cert.subject_alt_names: 主题备用名称（逗号分隔）
+cert.purpose: 用途
+cert.purpose_client: 客户端证书
+cert.purpose_server: 服务端证书
+cert.purpose_admin: 管理界面证书
+cert.cert_file: 证书文件 (PEM)
+cert.key_file: 私钥文件 (PEM)
+cert.paste_or_select: 粘贴 PEM 内容或选择文件
+cert.import_hint: '证书必须由当前 CA 签发，且未加密的私钥必须与之匹配。暂不支持导入加密私钥。'
+cert.import_name_hint: 客户端证书必填；留空则使用证书 CN。
+cert.admin_generate_hint: '为 OpenVPN-UI 管理界面生成 ServerAuth 证书，可配合 HTTPS 终止或反向代理使用。'
+cert.pki_settings: PKI 设置
+cert.pki_settings_hint: '程序生成 CA、服务端、客户端及管理界面证书时使用的默认 DN 与有效期设置。'
+cert.ca_expire_days: CA 有效期（天）
+cert.crl_days: CRL 有效期（天）
+cert.renew_days: 续期提醒（天）
+cert.maintenance_hint: 'PKI 操作由程序直接执行，不再依赖 EasyRSA。'
+cert.gen_crl_hint: '根据索引和吊销历史重新生成 crl.pem。'
+cert.init_pki_hint: '创建 PKI 目录结构及空的 index.txt。'
+cert.build_ca_hint: '生成根 CA 证书和私钥。'
+cert.build_server_hint: '生成 OpenVPN 服务端证书和私钥。'
+cert.gen_dh_hint: '使用 openssl 生成 2048 位 Diffie-Hellman 参数文件，可能需要'
+cert.gen_ta_hint: '生成新的 OpenVPN tls-crypt 静态密钥 (ta.key)。'
+cert.init_all_hint: '一次性创建 PKI 目录、CA、服务端证书、ta.key、dh.pem 和 CRL。'
+flash.ca_generated: CA 已生成
+flash.ca_imported: CA 已导入
+flash.server_generated: 服务端证书已生成
+flash.admin_generated: 管理界面证书已生成
+flash.admin_deleted: 管理界面证书已删除
+flash.cert_imported: 证书已导入

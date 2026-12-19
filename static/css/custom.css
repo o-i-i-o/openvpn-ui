@@ -19,3 +19,109 @@
   white-space: initial;
   display: block;
 }
+
+/* Certificate manager */
+.cert-card .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.cert-card .card-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.cert-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem 1.25rem;
+}
+
+.cert-summary-item {
+  display: flex;
+  flex-direction: column;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #e9ecef;
+  border-radius: 0.35rem;
+  background: #fafbfc;
+}
+
+.cert-label {
+  color: #6c757d;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.25rem;
+}
+
+.cert-value {
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.cert-toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.cert-search {
+  flex: 1 1 280px;
+  max-width: 480px;
+}
+
+.cert-filter {
+  flex: 0 1 180px;
+  width: 180px;
+}
+
+.cert-table th {
+  white-space: nowrap;
+  font-size: 0.82rem;
+  color: #495057;
+}
+
+.cert-table td {
+  vertical-align: middle;
+  font-size: 0.88rem;
+}
+
+.cert-table .cert-name-link {
+  color: #007bff;
+}
+
+.cert-actions-cell {
+  white-space: nowrap;
+}
+
+.cert-actions-cell .btn {
+  margin-right: 0.15rem;
+}
+
+.cert-days {
+  font-weight: 600;
+}
+
+.cert-days-warning {
+  color: #d39e00;
+}
+
+.cert-days-expired {
+  color: #dc3545;
+}
+
+@media (max-width: 767px) {
+  .cert-card .card-header {
+    align-items: flex-start;
+  }
+  .cert-filter {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

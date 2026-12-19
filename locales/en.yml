@@ -551,3 +551,123 @@ certs.email_tfa: Two Factor Authentication (2FA) name(if applicable)
 certs.email_registered: The Certificate is registered on e-mail %{email} and will be valid until %{expiration}.
 certs.email_closing: Please take care.
 certs.email_signature: Sincerely yours, %{org} engineering team.
+cert.ca_title: Certificate Authority
+cert.ca_generate: Generate CA
+cert.ca_import: Import CA
+cert.ca_download: Download CA
+cert.ca_subject: Subject
+cert.ca_issuer: Issuer
+cert.ca_validity: Validity
+cert.ca_remaining: Remaining (days)
+cert.ca_key: Private Key
+cert.ca_key_present: Present
+cert.ca_key_missing: Missing
+cert.ca_not_ready: 'The CA is not initialized yet. Generate or import a CA first, or use "INITIALIZE ALL" on the Maintenance page.'
+cert.ca_generate_title: Generate Root CA
+cert.ca_import_title: Import Root CA
+cert.ca_generate_confirm: 'Generating a new CA replaces the trust anchor. Existing server and client certificates will stop working. Continue?'
+cert.ca_import_confirm: 'Importing a CA replaces the current trust anchor. Existing server and client certificates may stop working. Continue?'
+cert.ca_generate_hint: 'The CA key is generated locally with ECDSA P-256 and stored with 0600 permissions. An existing CA must be removed first.'
+cert.ca_import_hint: 'The certificate must be a CA (basicConstraints CA:TRUE) and the unencrypted private key must match it.'
+cert.ca_file: CA certificate file (PEM)
+cert.ca_key_file: CA private key file (PEM)
+cert.inventory_title: Certificate Inventory
+cert.create_client: Create Client Certificate
+cert.import_cert: Import Certificate
+cert.import_cert_title: Import Certificate
+cert.generate_admin: Generate UI Certificate
+cert.generate_admin_title: Generate UI Certificate
+cert.refresh: Refresh
+cert.search_placeholder: Search name, CN, email, IP or serial...
+cert.filter_all: All statuses
+cert.filter_valid: Valid
+cert.filter_expiring: Expiring soon
+cert.filter_revoked: Revoked
+cert.filter_expired: Expired
+cert.col_name: Name
+cert.col_type: Type
+cert.col_status: Status
+cert.col_ip: Static IP
+cert.col_expiration: Expiration
+cert.col_remaining: Remaining (days)
+cert.col_revocation: Revocation
+cert.col_details: Details
+cert.col_actions: Actions
+cert.type_server: Server
+cert.type_admin: UI / Admin
+cert.type_client: Client
+cert.status_valid: Valid
+cert.status_expiring: Expiring soon
+cert.status_revoked: Revoked
+cert.status_expired: Expired
+cert.download_ovpn: Download .ovpn
+cert.renew: Renew
+cert.revoke: Revoke
+cert.delete: Delete
+cert.regenerate_server: Regenerate
+cert.download_cert: Download
+cert.no_certificates: No certificates yet.
+cert.no_results: No certificates match the current filter.
+cert.renew_confirm: Renew this certificate? The current certificate will be revoked.
+cert.revoke_confirm: Revoke this certificate?
+cert.delete_confirm: Delete this revoked certificate?
+cert.server_generate_confirm: Generate a new server certificate?
+cert.admin_delete_confirm: Delete the UI certificate?
+cert.client_2fa_name: 2FA Name
+cert.status_label: Status
+cert.expiration_time: Expiration Time
+cert.expires_soon: This certificate will soon expire!
+cert.revoke_time: Revoke Time
+cert.not_revoked: Not Revoked
+cert.ip_field: IP Address
+cert.serial: Serial
+cert.email: Registered e-mail
+cert.country_field: Registered Country
+cert.state_field: Registered State/Region
+cert.city_field: Registered City
+cert.org_field: Registered Organisation
+cert.ou_field: Registered Unit
+cert.2fa_qr: Two Factor Authorisation (2FA) QR Code
+cert.server_control_hint: 'If you are revoking a certificate, restart OpenVPN Server to disconnect active sessions and apply revocation.'
+cert.passphrase: Passphrase (Optional)
+cert.static_ip: Client Static IP (Optional)
+cert.email_label: Client Email
+cert.expire_days: Expired Days
+cert.country_label: Client Country Name
+cert.province_label: Client State or Region Name
+cert.city_label: Client City Name
+cert.org_label: Client Organisation
+cert.ou_label: Client Organisation Unit Name
+cert.common_name: Common Name
+cert.client_name: Name
+cert.validity_days: Validity (days)
+cert.subject_alt_names: Subject Alternative Names (comma separated)
+cert.purpose: Purpose
+cert.purpose_client: Client certificate
+cert.purpose_server: Server certificate
+cert.purpose_admin: UI / Admin certificate
+cert.cert_file: Certificate file (PEM)
+cert.key_file: Private key file (PEM)
+cert.paste_or_select: Paste PEM or choose a file
+cert.import_hint: 'The certificate must be signed by the current CA and the unencrypted private key must match it. Encrypted keys are not supported for import.'
+cert.import_name_hint: Required for client certificates; defaults to the certificate CN.
+cert.admin_generate_hint: 'Generates a ServerAuth certificate for the OpenVPN-UI admin interface. Use it with HTTPS termination or a reverse proxy.'
+cert.pki_settings: PKI Settings
+cert.pki_settings_hint: 'Default DN fields and lifetime settings used when the application generates the CA, server, client and UI certificates.'
+cert.ca_expire_days: CA Validity (days)
+cert.crl_days: CRL Validity (days)
+cert.renew_days: Renewal Reminder (days)
+cert.maintenance_hint: 'PKI operations are executed directly by the application. No EasyRSA installation is required.'
+cert.gen_crl_hint: 'Regenerate crl.pem from the index and revocation history.'
+cert.init_pki_hint: 'Create the PKI directory structure and an empty index.txt.'
+cert.build_ca_hint: 'Generate the root CA certificate and private key.'
+cert.build_server_hint: 'Generate the OpenVPN server certificate and private key.'
+cert.gen_dh_hint: 'Generate a 2048-bit Diffie-Hellman parameter file with openssl. This may take'
+cert.gen_ta_hint: 'Generate a new OpenVPN tls-crypt static key (ta.key).'
+cert.init_all_hint: 'Create PKI directories, CA, server certificate, ta.key, dh.pem and CRL in one step.'
+flash.ca_generated: CA generated
+flash.ca_imported: CA imported
+flash.server_generated: Server certificate generated
+flash.admin_generated: UI certificate generated
+flash.admin_deleted: UI certificate deleted
+flash.cert_imported: Certificate imported
