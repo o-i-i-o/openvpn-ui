@@ -82,16 +82,33 @@ async fn load_ov_config(state: &AppState) -> OVConfig {
         .unwrap_or_else(|| db::fallback_ov_config(&state.config))
 }
 
-async fn save_ov_and_reload(state: &AppState, cfg: &OVConfig) -> anyhow::Result<()> {
+async fn save_ov_and_reload(state: &AppState, cfg: &OVConfig) -> anyhow::Result<Option<String>> {
     let settings = handlers::current_settings(state).await;
     let tpl_path = state.config.config_dir.join("openvpn-server-config.tpl");
     let dest_path = PathBuf::from(&settings.ov_config_path).join("server.conf");
     crate::conftpl::save_config_template(&tpl_path, cfg, &dest_path)?;
     handlers::save_ov_config(state, cfg).await?;
-    if let Err(err) = handlers::signal_openvpn(state).await {
-        tracing::warn!(%err, "unable to signal OpenVPN after configuration update");
+    match handlers::signal_openvpn(state).await {
+        Ok(()) => Ok(None),
+        Err(err) => {
+            tracing::warn!(%err, "unable to signal OpenVPN after configuration update");
+            Ok(Some(err.to_string()))
+        }
     }
-    Ok(())
+}
+
+fn push_config_flash(state: &AppState, ctx: &RequestCtx, signal_err: Option<String>) {
+    match signal_err {
+        Some(err) => state.sessions.push_flash(
+            &ctx.token,
+            "warning",
+            "flash.config_updated_not_reloaded",
+            vec![err],
+        ),
+        None => state
+            .sessions
+            .push_flash(&ctx.token, "success", "flash.config_updated", vec![]),
+    }
 }
 
 async fn config_map(state: &AppState) -> HashMap<String, String> {
@@ -350,10 +367,8 @@ pub async fn vpn_network_post(
     handlers::apply_ov_config_form(&mut cfg, &form);
     let result = save_ov_and_reload(state, &cfg).await;
     match result {
-        Ok(()) => {
-            state
-                .sessions
-                .push_flash(&ctx.token, "success", "flash.config_updated", vec![]);
+        Ok(signal_err) => {
+            push_config_flash(state, &ctx, signal_err);
             log_action(
                 state,
                 &ctx,
@@ -398,10 +413,8 @@ pub async fn vpn_subnets_post(
     let mut cfg = load_ov_config(state).await;
     handlers::apply_ov_config_form(&mut cfg, &form);
     match save_ov_and_reload(state, &cfg).await {
-        Ok(()) => {
-            state
-                .sessions
-                .push_flash(&ctx.token, "success", "flash.config_updated", vec![]);
+        Ok(signal_err) => {
+            push_config_flash(state, &ctx, signal_err);
             log_action(
                 state,
                 &ctx,
@@ -446,10 +459,8 @@ pub async fn vpn_security_post(
     let mut cfg = load_ov_config(state).await;
     handlers::apply_ov_config_form(&mut cfg, &form);
     match save_ov_and_reload(state, &cfg).await {
-        Ok(()) => {
-            state
-                .sessions
-                .push_flash(&ctx.token, "success", "flash.config_updated", vec![]);
+        Ok(signal_err) => {
+            push_config_flash(state, &ctx, signal_err);
             log_action(
                 state,
                 &ctx,
@@ -553,10 +564,8 @@ pub async fn vpn_advanced_post(
         let _ = db::set_config_value(&state.db, "vpn.server.status.log_interval", value).await;
     }
     match save_ov_and_reload(state, &cfg).await {
-        Ok(()) => {
-            state
-                .sessions
-                .push_flash(&ctx.token, "success", "flash.config_updated", vec![]);
+        Ok(signal_err) => {
+            push_config_flash(state, &ctx, signal_err);
             log_action(
                 state,
                 &ctx,
@@ -1936,7 +1945,25 @@ pub async fn authentication_get(
         .cloned()
         .filter(|t| matches!(t.as_str(), "general" | "local" | "ldap" | "radius" | "saml"))
         .unwrap_or_else(|| "general".to_string());
-    let config = config_map(state).await;
+    let mut config = config_map(state).await;
+    if config.get("auth.db_override").map(String::as_str) != Some("true") {
+        config.insert("auth.module.type".into(), state.config.auth_type());
+        if let Some(address) = state.config.ldap_address() {
+            config.insert("auth.ldap.address".into(), address);
+        }
+        config.insert("auth.ldap.transport".into(), state.config.ldap_transport());
+        if let Some(bind_dn) = state.config.ldap_bind_dn() {
+            config.insert("auth.ldap.bind_dn".into(), bind_dn);
+        }
+        config.insert(
+            "auth.ldap.insecure".into(),
+            if state.config.ldap_insecure() {
+                "true".into()
+            } else {
+                "false".into()
+            },
+        );
+    }
     render_page(
         state,
         &ctx,
@@ -1992,6 +2019,9 @@ pub async fn authentication_post(
             result = Err(err);
             break;
         }
+    }
+    if result.is_ok() {
+        result = db::set_config_value(&state.db, "auth.db_override", "true").await;
     }
     match result {
         Ok(()) => {
@@ -2283,10 +2313,8 @@ pub async fn advanced_directives_post(
     let mut cfg = load_ov_config(state).await;
     handlers::apply_ov_config_form(&mut cfg, &form);
     match save_ov_and_reload(state, &cfg).await {
-        Ok(()) => {
-            state
-                .sessions
-                .push_flash(&ctx.token, "success", "flash.config_updated", vec![]);
+        Ok(signal_err) => {
+            push_config_flash(state, &ctx, signal_err);
             log_action(
                 state,
                 &ctx,
@@ -2363,6 +2391,9 @@ pub async fn advanced_web_service_post(
             "web.ui.theme",
         ];
         for key in keys {
+            if !form.contains_key(key) {
+                continue;
+            }
             if let Err(err) = db::set_config_value(&state.db, key, &field_string(&form, key)).await {
                 result = Err(err);
                 break;

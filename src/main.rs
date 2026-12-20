@@ -258,7 +258,10 @@ fn build_router(state: Arc<AppState>) -> Router {
         // Connect a Device
         .route("/connect-device", get(admin::connect_device_get))
         // Users
-        .route("/users", get(admin::users_list))
+        .route(
+            "/users",
+            get(admin::users_list).post(admin::client_cert_create_post),
+        )
         .route("/users/new", get(admin::user_new_get))
         .route("/users/create", post(admin::user_create_post))
         .route("/users/import", post(handlers::users_import))

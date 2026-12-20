@@ -156,18 +156,28 @@ pub fn localize_flash(mut flash: Flash, locale: &str) -> Flash {
     flash
 }
 
+/// Web UI authentication settings only override app.conf after they have been
+/// explicitly saved from the Authentication page.
+async fn db_auth_overrides_enabled(state: &crate::state::AppState) -> bool {
+    crate::db::get_config_value(&state.db, "auth.db_override", "false").await == "true"
+}
+
 /// Authenticate against the configured backend (`password` or `ldap`).
 pub async fn authenticate(
     state: &crate::state::AppState,
     login: &str,
     password: &str,
 ) -> Result<User> {
-    let auth_type = crate::db::get_config_value(
-        &state.db,
-        "auth.module.type",
-        &state.config.auth_type(),
-    )
-    .await
+    let auth_type = if db_auth_overrides_enabled(state).await {
+        crate::db::get_config_value(
+            &state.db,
+            "auth.module.type",
+            &state.config.auth_type(),
+        )
+        .await
+    } else {
+        state.config.auth_type()
+    }
     .to_ascii_lowercase();
     if auth_type == "ldap" {
         authenticate_ldap(state, login, password).await
@@ -206,21 +216,35 @@ async fn authenticate_ldap(
 ) -> Result<User> {
     use ldap3::{LdapConnAsync, LdapConnSettings};
 
-    let address = crate::db::get_config_value(
-        &state.db,
-        "auth.ldap.address",
-        &state.config.ldap_address().unwrap_or_default(),
-    )
-    .await;
+    let overrides = db_auth_overrides_enabled(state).await;
+    let address = if overrides {
+        let value = crate::db::get_config_value(&state.db, "auth.ldap.address", "").await;
+        if value.is_empty() {
+            state.config.ldap_address().unwrap_or_default()
+        } else {
+            value
+        }
+    } else {
+        state.config.ldap_address().unwrap_or_default()
+    };
     if address.is_empty() {
         return Err(anyhow!("LDAP address is not configured"));
     }
-    let transport = crate::db::get_config_value(
-        &state.db,
-        "auth.ldap.transport",
-        &state.config.ldap_transport(),
-    )
-    .await;
+    let transport = if overrides {
+        let value = crate::db::get_config_value(
+            &state.db,
+            "auth.ldap.transport",
+            &state.config.ldap_transport(),
+        )
+        .await;
+        if value.is_empty() {
+            state.config.ldap_transport()
+        } else {
+            value
+        }
+    } else {
+        state.config.ldap_transport()
+    };
     let scheme = if transport == "tls" { "ldaps" } else { "ldap" };
     let url = format!("{scheme}://{address}");
 
@@ -228,13 +252,12 @@ async fn authenticate_ldap(
     if transport == "starttls" {
         settings = settings.set_starttls(true);
     }
-    let insecure = crate::db::get_config_value(
-        &state.db,
-        "auth.ldap.insecure",
-        if state.config.ldap_insecure() { "true" } else { "false" },
-    )
-    .await;
-    if insecure == "true" {
+    let insecure = if overrides {
+        crate::db::get_config_value(&state.db, "auth.ldap.insecure", "false").await == "true"
+    } else {
+        state.config.ldap_insecure()
+    };
+    if insecure {
         settings = settings.set_no_tls_verify(true);
     }
 
@@ -243,12 +266,16 @@ async fn authenticate_ldap(
         .map_err(|e| anyhow!("LDAP connection failed: {e}"))?;
     ldap3::drive!(conn);
 
-    let bind_template = crate::db::get_config_value(
-        &state.db,
-        "auth.ldap.bind_dn",
-        &state.config.ldap_bind_dn().unwrap_or_default(),
-    )
-    .await;
+    let bind_template = if overrides {
+        let value = crate::db::get_config_value(&state.db, "auth.ldap.bind_dn", "").await;
+        if value.is_empty() {
+            state.config.ldap_bind_dn().unwrap_or_default()
+        } else {
+            value
+        }
+    } else {
+        state.config.ldap_bind_dn().unwrap_or_default()
+    };
     let bind_dn = if bind_template.contains("%s") {
         bind_template.replacen("%s", login, 1)
     } else {
